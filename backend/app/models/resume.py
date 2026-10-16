@@ -19,7 +19,7 @@ class Resume(Base):
     original_filename = Column(String(255), nullable=True)
     content_type = Column(String(120), nullable=True)
     size_bytes = Column(Integer, nullable=False, default=0)
-    raw_extracted_text = Column(Text, nullable=True)1
+    raw_extracted_text = Column(Text, nullable=True)
     extracted_text = Column(Text, nullable=True)
     extraction_status = Column(String(32), nullable=False, default="pending")
     extraction_metadata_json = Column(Text, nullable=True)
