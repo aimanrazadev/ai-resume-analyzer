@@ -17,8 +17,10 @@ const SORT_OPTIONS = {
   OLDEST: "oldest",
 };
 
+// Returns a candidate's stored final score as a rounded number.
 const getScore = (row) => Math.round(Number(row?.final_score) || 0);
 
+// Returns the candidate's compact deduplicated top-skill list.
 const getTopSkills = (row) => {
   const breakdown = row?.breakdown && typeof row.breakdown === "object" ? row.breakdown : {};
   const insights = row?.insights && typeof row.insights === "object" ? row.insights : {};
@@ -33,14 +35,17 @@ const getTopSkills = (row) => {
 
 const SUMMARY_CTA = "Click to View Complete Summary";
 
+// Navigates to the shared application-details route.
 const openApplicationDetails = (applicationId) => {
   if (!applicationId) return;
   window.location.assign(`/applications/${applicationId}`);
 };
 
+// Detects controls that should not trigger the surrounding card action.
 const isInteractiveTarget = (target) =>
   Boolean(target?.closest?.("button, select, input, textarea, a"));
 
+// Loads, filters, ranks, and renders recruiter candidate applications.
 export default function Candidates({ initialStatusFilter = ALL_STATUSES }) {
   const [jobs, setJobs] = useState([]);
   const [jobId, setJobId] = useState(ALL_JOBS_ID);
@@ -109,12 +114,14 @@ export default function Candidates({ initialStatusFilter = ALL_STATUSES }) {
     });
   }, [rows, sortBy, statusFilter]);
 
+  // Resets all candidate-list filters to their defaults.
   const clearFilters = () => {
     setJobId(jobs.length ? ALL_JOBS_ID : null);
     setStatusFilter(ALL_STATUSES);
     setSortBy(SORT_OPTIONS.SCORE_DESC);
   };
 
+  // Deletes the selected application after recruiter confirmation.
   const handleDeleteCandidate = async (row) => {
     const appId = row?.application_id;
     if (!appId) return;
@@ -130,6 +137,7 @@ export default function Candidates({ initialStatusFilter = ALL_STATUSES }) {
     }
   };
 
+  // Persists a recruiter's application status update.
   const handleStatusChange = async (row, status) => {
     const appId = row?.application_id;
     if (!appId) return;
@@ -161,6 +169,7 @@ export default function Candidates({ initialStatusFilter = ALL_STATUSES }) {
     }
   };
 
+  // Renders candidate cards for the current filters and loading state.
   const renderCandidateRows = () => {
     if (error) return <div className="candidate-error">{error}</div>;
 

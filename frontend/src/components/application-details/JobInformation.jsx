@@ -1,5 +1,6 @@
 import { formatDate } from "../../shared/utils/dates";
 
+// Renders the stored job description and supporting job metadata.
 export default function JobInformation({ compensationLabel, formatJobDescription, job }) {
   return (
     <>

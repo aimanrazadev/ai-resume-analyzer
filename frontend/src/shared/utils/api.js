@@ -11,10 +11,12 @@ import { toJobApiPayload } from "../../features/jobs/api/jobPayloadMapper";
 const DEFAULT_API_BASE_URL = import.meta.env.DEV ? "http://127.0.0.1:8002" : "";
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL).replace(/\/$/, "");
 
+// Returns the JWT stored for the active browser session.
 function getAuthToken() {
   return getStoredToken();
 }
 
+// Converts FastAPI and network error payloads into user-friendly text.
 function normalizeApiErrorMessage(raw, status) {
   // Handle string error messages
   if (typeof raw === "string" && raw.trim()) {
@@ -81,6 +83,7 @@ function normalizeApiErrorMessage(raw, status) {
   return statusMessages[status] || `Request failed (${status})`;
 }
 
+// Sends an authenticated API request with timeout and standardized error handling.
 async function apiFetch(path, options = {}) {
   const token = getAuthToken();
   const { timeoutMs = 30000, ...fetchOptions } = options;
@@ -159,12 +162,15 @@ async function apiFetch(path, options = {}) {
  * Authentication API calls.
  */
 export const authAPI = {
+  // Checks whether the FastAPI backend is reachable.
   health: async () => apiFetch("/health", { timeoutMs: 10000 }),
+  // Registers a recruiter or candidate account.
   signup: async ({ email, password, role, name }) =>
     apiFetch("/auth/signup", {
       method: "POST",
       body: JSON.stringify({ email, password, role, name })
     }),
+  // Authenticates credentials for the selected account role.
   login: async ({ email, password, role }) =>
     apiFetch("/auth/login", {
       method: "POST",
@@ -176,12 +182,14 @@ export const authAPI = {
  * Job API calls (used by recruiter UI)
  */
 export const jobAPI = {
+  // Creates a job from normalized recruiter form data.
   create: async (data) =>
     apiFetch("/jobs", {
       method: "POST",
       body: JSON.stringify(toJobApiPayload(data, { includeDefaults: true }))
     }),
 
+  // Returns jobs visible to the active role and supplied status filters.
   getAll: async (filters = {}) => {
     const user = getStoredUser();
     const role = user?.role || user?.userType;
@@ -190,10 +198,13 @@ export const jobAPI = {
     return apiFetch(`/jobs?mine=${mine}${status}`);
   },
 
+  // Returns one job by its database identifier.
   getById: async (id) => apiFetch(`/jobs/${id}`),
 
+  // Returns aggregate metrics and recent candidates for the recruiter dashboard.
   recruiterDashboard: async () => apiFetch("/recruiter/dashboard"),
 
+  // Returns recruiter-owned jobs with optional aggregate statistics.
   recruiterJobs: async (filters = {}) => {
     const params = new URLSearchParams();
     if (filters?.status) params.set("status", filters.status);
@@ -202,6 +213,7 @@ export const jobAPI = {
     return apiFetch(`/recruiter/jobs${qs ? `?${qs}` : ""}`);
   },
 
+  // Returns ranked recruiter candidates using server-side filters and pagination.
   recruiterCandidates: async (filters = {}) => {
     const params = new URLSearchParams();
     if (filters?.jobId != null) params.set("job_id", String(filters.jobId));
@@ -212,17 +224,20 @@ export const jobAPI = {
     return apiFetch(`/recruiter/candidates${qs ? `?${qs}` : ""}`);
   },
 
+  // Updates one recruiter-owned job.
   update: async (id, data) =>
     apiFetch(`/jobs/${id}`, {
       method: "PATCH",
       body: JSON.stringify(toJobApiPayload(data))
     }),
 
+  // Deletes one recruiter-owned job.
   delete: async (id) =>
     apiFetch(`/jobs/${id}`, {
       method: "DELETE"
     }),
 
+  // Returns the latest state of an asynchronous resume-analysis task.
   applyStatus: async (taskId) => apiFetch(`/jobs/apply_status/${taskId}`, { timeoutMs: 20000 }),
 
   // Candidate: scan resume (no application saved), returns task_id; poll with applyStatus
@@ -232,6 +247,7 @@ export const jobAPI = {
     return apiFetch(`/jobs/${jobId}/scan_resume_async`, { method: "POST", body: form, timeoutMs: 120000 });
   },
 
+  // Creates an application from a completed job-specific resume scan.
   applyFromScan: async (jobId, taskId) =>
     apiFetch(`/jobs/${jobId}/apply_from_scan`, {
       method: "POST",

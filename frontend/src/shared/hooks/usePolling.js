@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 
+// Polls an asynchronous resource until success, failure, or cancellation.
 export function usePolling({
   enabled,
   intervalMs = 1000,
@@ -28,6 +29,7 @@ export function usePolling({
     let cancelled = false;
     let timer = null;
 
+    // Stops polling and clears the scheduled request.
     const stop = () => {
       if (timer) {
         clearInterval(timer);
@@ -35,6 +37,7 @@ export function usePolling({
       }
     };
 
+    // Updates the visible progress state for the active operation.
     const tick = async () => {
       attempts += 1;
       try {

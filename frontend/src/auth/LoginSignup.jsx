@@ -2,6 +2,7 @@ import { useState } from "react";
 import "./LoginSignup.css";
 import { authAPI } from "../shared/utils/api";
 
+// Renders and manages the shared recruiter and candidate authentication form.
 export default function LoginSignup({ onLoginSuccess }) {
   const [isLogin, setIsLogin] = useState(false);
   const [userType, setUserType] = useState("recruiter"); // "recruiter" or "candidate"
@@ -16,25 +17,29 @@ export default function LoginSignup({ onLoginSuccess }) {
   const [message, setMessage] = useState(null);
   const [loading, setLoading] = useState(false);
 
+  // Updates one form field while clearing any previous validation message.
   const handleInputChange = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     setMessage(null);
   };
 
+  // Displays one typed authentication message inside the form card.
   const setAuthMessage = (type, text) => {
     setMessage(text ? { type, text } : null);
   };
 
+  // Extracts a user-friendly authentication message from an API error.
   const getApiMessage = (err) => {
     return err?.message || err?.data?.detail || "Something went wrong. Please try again.";
   };
 
+  // Validates and submits the current form action.
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage(null);
     setLoading(true);
 
-    // Validation
+    // info Validation
     if (!formData.email || !formData.password) {
       setAuthMessage("warning", "Please fill in all required fields");
       setLoading(false);
@@ -102,6 +107,7 @@ export default function LoginSignup({ onLoginSuccess }) {
     }
   };
 
+  // Switches between login and registration while resetting form feedback.
   const handleModeSwitch = (nextIsLogin) => {
     setIsLogin(nextIsLogin);
     setMessage(null);

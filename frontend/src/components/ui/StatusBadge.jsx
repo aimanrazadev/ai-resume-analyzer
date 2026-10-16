@@ -1,5 +1,6 @@
 import { formatApplicationStatus, normalizeApplicationStatus } from "../../shared/utils/applicationStatus";
 
+// Renders a normalized application status with a semantic color.
 export default function StatusBadge({ status = "not-reviewed" }) {
   const normalized = normalizeApplicationStatus(status);
   const toneClass = {

@@ -12,10 +12,12 @@ _LEGACY_APPLICATION_STATUS_ALIASES = {
 }
 
 
+# Normalizes raw status text into a lowercase comparison token.
 def _status_token(status: str | None) -> str:
     return re.sub(r"[\s_]+", "-", (status or "").strip().lower())
 
 
+# Normalizes application status.
 def normalize_application_status(status: str | None) -> str:
     value = _status_token(status)
     if not value:
@@ -25,6 +27,7 @@ def normalize_application_status(status: str | None) -> str:
     return value if value in ALLOWED_APPLICATION_STATUSES else DEFAULT_APPLICATION_STATUS
 
 
+# Validates application status.
 def validate_application_status(status: str | None) -> str:
     value = _status_token(status)
     if value in _LEGACY_APPLICATION_STATUS_ALIASES:

@@ -1,5 +1,6 @@
 import { SkeletonBlock, SkeletonText } from "../ui";
 
+// Renders recruiter job details and job-management actions.
 export default function RecruiterJobDetail({
   loading,
   error,

@@ -124,6 +124,7 @@ class ApplyFromScanRequest(BaseModel):
     task_id: str = Field(..., min_length=8, max_length=120)
 
 
+# Creates a recruiter-owned job from the validated request payload.
 @router.post("", status_code=201)
 def create_job(
     payload: JobCreate,
@@ -136,6 +137,7 @@ def create_job(
     return {"success": True, "job": job_to_public(job)}
 
 
+# Returns jobs visible to the authenticated user and supplied filters.
 @router.get("")
 def list_jobs(
     mine: bool = Query(default=False, description="If true and role is recruiter, return only your jobs"),
@@ -147,6 +149,7 @@ def list_jobs(
     return {"success": True, "jobs": items}
 
 
+# Returns one job when it is visible to the authenticated user.
 @router.get("/{job_id:int}")
 def get_job(
     job_id: int,
@@ -158,6 +161,7 @@ def get_job(
     return {"success": True, "job": job_to_public(job, include_draft=include_draft)}
 
 
+# Updates a recruiter-owned job and its configured requirements.
 @router.patch("/{job_id:int}")
 def update_job(
     job_id: int,
@@ -169,6 +173,7 @@ def update_job(
     return {"success": True, "job": job_to_public(job)}
 
 
+# Soft-deletes a recruiter-owned job.
 @router.delete("/{job_id:int}", status_code=200)
 def delete_job(
     job_id: int,
@@ -176,6 +181,7 @@ def delete_job(
     user=Depends(recruiter_only),
 ):
     return {"success": True, "deleted_job_id": soft_delete_job(db, job_id=job_id, user_id=int(user.get("sub")))}
+# Scan-only (no application saved):.
 @router.post("/{job_id:int}/scan_resume_async")
 async def scan_resume_async(
     job_id: int,
@@ -228,6 +234,7 @@ async def scan_resume_async(
     return {"success": True, "task_id": task_id}
 
 
+# Save the exact completed scan result as the candidate's application.
 @router.post("/{job_id:int}/apply_from_scan")
 async def apply_from_scan(
     job_id: int,
@@ -257,16 +264,18 @@ async def apply_from_scan(
     )
 
 
+# Returns the authenticated candidate's applications.
 @router.get("/applied")
 def list_applied_jobs(
     db: Session = Depends(get_db),
     user=Depends(candidate_only),
-):
+):  
     candidate = find_or_create_candidate(db, user_id=int(user.get("sub")))
     apps = list_candidate_applications(db, candidate_id=int(candidate.id))
     return {"success": True, "applications": applied_jobs_payload(apps)}
 
 
+# Returns the candidate's existing application for one job.
 @router.get("/{job_id:int}/my_application")
 def my_application_for_job(
     job_id: int,
@@ -279,6 +288,7 @@ def my_application_for_job(
         return {"success": True, "already_applied": False, "application": None}
     return already_applied_response(application)
 
+# Shared view for both candidate and recruiter:.
 @router.get("/applications/{application_id}")
 def application_details(
     application_id: int,
@@ -310,6 +320,7 @@ def application_details(
     raise HTTPException(status_code=403, detail="Forbidden")
 
 
+# Stream the resume file for an application (shared candidate+recruiter auth).
 @router.get("/applications/{application_id}/resume")
 def download_application_resume(
     application_id: int,
@@ -357,6 +368,7 @@ def download_application_resume(
     )
 
 
+# Persists an authorized recruiter application-status change.
 @router.patch("/applications/{application_id}/status")
 def update_application_status(
     application_id: int,
@@ -376,6 +388,7 @@ def update_application_status(
     }
 
 
+# Deletes an application when the current user is authorized.
 @router.delete("/applications/{application_id}")
 def delete_application(
     application_id: int,
@@ -386,6 +399,7 @@ def delete_application(
     return {"success": True, "deleted_application_id": int(application_id), "job_id": int(job_id)}
 
 
+# Returns public progress for a candidate-owned analysis task.
 @router.get("/apply_status/{task_id}")
 def apply_status(
     task_id: str,

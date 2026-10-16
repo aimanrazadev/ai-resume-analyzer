@@ -1,3 +1,4 @@
+// Renders the stored factual candidate summary.
 export default function CandidateSummary({ analysis, getShortVerdict }) {
   return (
     <div className="ajd-verdict-card">

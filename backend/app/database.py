@@ -8,11 +8,13 @@ from .config import DATABASE_URL
 logger = logging.getLogger(__name__)
 
 
+# Normalizes database url.
 def _normalize_database_url(url: str) -> str:
     # Allow simpler `.env` values like `mysql://...` and upgrade to the driver form.
     return url.replace("mysql://", "mysql+pymysql://", 1) if url.startswith("mysql://") else url
 
 
+# Normalize and validate the configured database URL for a MySQL-only backend.
 def _require_mysql_database_url(url: str) -> str:
     """
     Normalize and validate the configured database URL for a MySQL-only backend.
@@ -57,6 +59,7 @@ SessionLocal = sessionmaker(
 Base = declarative_base()
 
 
+# Creates database tables.
 def create_database_tables() -> None:
     # Import models so SQLAlchemy registers every table before create_all runs.
     from . import models  # noqa: F401
@@ -64,6 +67,7 @@ def create_database_tables() -> None:
     Base.metadata.create_all(bind=engine)
 
 
+# Returns db.
 def get_db():
     db = SessionLocal()
     try:

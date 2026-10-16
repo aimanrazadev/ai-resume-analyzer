@@ -22,14 +22,17 @@ from ..models.resume import Resume
 router = APIRouter(prefix="/recruiter", tags=["Recruiter"])
 
 
+# Converts an optional datetime to an ISO response value.
 def _iso(value):
     return value.isoformat() if isinstance(value, datetime) else value
 
 
+# Normalizes a stored score to an integer for recruiter responses.
 def _score(value) -> int:
     return int(value or 0)
 
 
+# Builds the base query for applications owned by a recruiter.
 def _owned_application_query(db: Session, recruiter_id: int):
     return (
         db.query(Application)
@@ -41,6 +44,7 @@ def _owned_application_query(db: Session, recruiter_id: int):
     )
 
 
+# Builds the database predicate for one canonical application status.
 def _status_filter(status: str):
     try:
         normalized = validate_application_status(status)
@@ -51,10 +55,12 @@ def _status_filter(status: str):
     return func.lower(Application.status) == normalized
 
 
+# Builds current, previous, and percentage-change metric values.
 def _metric(current: int, previous: int) -> dict:
     return {"current": int(current or 0), "previous": int(previous or 0)}
 
 
+# Counts query rows inside the requested time range.
 def _count_between(query, start: datetime, end: datetime | None = None) -> int:
     q = query.filter(Application.created_at >= start)
     if end is not None:
@@ -62,6 +68,7 @@ def _count_between(query, start: datetime, end: datetime | None = None) -> int:
     return int(q.with_entities(func.count(Application.id)).scalar() or 0)
 
 
+# Serializes one application for recruiter candidate lists.
 def _application_row(db: Session, app: Application, *, job: Job | None = None, include_job: bool = False) -> dict:
     candidate = app.candidate
     breakdown = None
@@ -116,6 +123,7 @@ def _application_row(db: Session, app: Application, *, job: Job | None = None, i
     return row
 
 
+# Returns recruiter dashboard metrics and recent candidate summaries.
 @router.get("/dashboard")
 def recruiter_dashboard_aggregate(
     db: Session = Depends(get_db),
@@ -170,6 +178,7 @@ def recruiter_dashboard_aggregate(
     }
 
 
+# Returns recruiter-owned jobs with optional application statistics.
 @router.get("/jobs")
 def recruiter_jobs_aggregate(
     include_stats: bool = Query(default=False),
@@ -229,6 +238,7 @@ def recruiter_jobs_aggregate(
     return {"success": True, "jobs": items, "counts": counts}
 
 
+# Returns paginated recruiter candidates using database filters and sorting.
 @router.get("/candidates")
 def recruiter_candidates_aggregate(
     job_id: str | None = Query(default=None),

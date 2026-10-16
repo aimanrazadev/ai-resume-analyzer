@@ -1,3 +1,4 @@
+// Calculates SVG stroke values for a circular score indicator.
 export function getRingMetrics(score, radius) {
   const safeScore = Math.max(0, Math.min(100, Math.round(Number(score) || 0)));
   const safeRadius = Number(radius);

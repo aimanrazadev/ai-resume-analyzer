@@ -9,13 +9,14 @@ from sqlalchemy.orm import Session
 
 from ..database import SessionLocal
 from ..models.job import Job
-from ..services.embedding_service import get_or_create_embedding
+from ..ml.embedding_service import get_or_create_embedding
 from ..utils.error_handlers import get_error_message, handle_database_error
 from ..utils.validation import validate_integer_field, validate_job_status, validate_string_field
 
 logger = logging.getLogger(__name__)
 
 
+# Parses optional datetime.
 def parse_optional_datetime(value: str | None, field_name: str) -> datetime | None:
     if not value:
         return None
@@ -25,6 +26,7 @@ def parse_optional_datetime(value: str | None, field_name: str) -> datetime | No
         raise HTTPException(status_code=400, detail=f"Invalid {field_name} format. Use ISO 8601 format.")
 
 
+# Serializes string list.
 def _serialize_string_list(value: list[str] | None, field_label: str) -> str | None:
     if value is None:
         return None
@@ -34,11 +36,13 @@ def _serialize_string_list(value: list[str] | None, field_label: str) -> str | N
     return json.dumps(cleaned, ensure_ascii=False) if cleaned else None
 
 
+# Validates range pair.
 def _validate_range_pair(min_value: int | None, max_value: int | None, field_label: str) -> None:
     if min_value is not None and max_value is not None and int(min_value) > int(max_value):
         raise HTTPException(status_code=400, detail=f"{field_label} minimum cannot be greater than maximum")
 
 
+# Serializes job json fields.
 def serialize_job_json_fields(payload) -> dict[str, str | None]:
     values: dict[str, str | None] = {}
     if payload.perks is not None:
@@ -54,6 +58,7 @@ def serialize_job_json_fields(payload) -> dict[str, str | None]:
     return values
 
 
+# Creates job embedding background.
 def create_job_embedding_background(job_id: int) -> None:
     db = SessionLocal()
     try:
@@ -79,6 +84,7 @@ def create_job_embedding_background(job_id: int) -> None:
         db.close()
 
 
+# Creates job record.
 def create_job_record(db: Session, *, payload, user_id: int) -> Job:
     try:
         status = validate_job_status(payload.status or "active")
@@ -166,6 +172,7 @@ def create_job_record(db: Session, *, payload, user_id: int) -> Job:
     return job
 
 
+# Returns job records.
 def list_job_records(db: Session, *, mine: bool, status: str | None, user: dict) -> list[Job]:
     q = db.query(Job)
 
@@ -188,6 +195,7 @@ def list_job_records(db: Session, *, mine: bool, status: str | None, user: dict)
     return q.order_by(Job.created_at.desc()).all()
 
 
+# Returns job for user.
 def get_job_for_user(db: Session, *, job_id: int, user: dict) -> Job:
     job_id = validate_integer_field(job_id, "Job ID", min_value=1)
     try:
@@ -202,6 +210,7 @@ def get_job_for_user(db: Session, *, job_id: int, user: dict) -> Job:
     return job
 
 
+# Updates job record.
 def update_job_record(db: Session, *, job_id: int, payload, user_id: int) -> Job:
     job = db.query(Job).filter(Job.id == job_id).first()
     if not job:
@@ -285,6 +294,7 @@ def update_job_record(db: Session, *, job_id: int, payload, user_id: int) -> Job
     return job
 
 
+# Marks a recruiter-owned job as deleted without removing its database row.
 def soft_delete_job(db: Session, *, job_id: int, user_id: int) -> int:
     job = db.query(Job).filter(Job.id == job_id).first()
     if not job:

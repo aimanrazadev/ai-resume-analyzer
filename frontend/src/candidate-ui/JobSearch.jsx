@@ -11,6 +11,7 @@ const SORT_OPTIONS = {
   DATE_POSTED: "date_posted",
 };
 
+// Loads, filters, sorts, and renders active jobs for candidates.
 export default function JobSearch() {
   const navigate = useNavigate();
   const [jobs, setJobs] = useState([]);
@@ -27,6 +28,7 @@ export default function JobSearch() {
   });
   const [sortBy, setSortBy] = useState(SORT_OPTIONS.RELEVANCE);
 
+  // Normalizes text for case-insensitive search comparisons.
   const normalizeText = (value) => String(value || "").trim().toLowerCase();
 
   useEffect(() => {

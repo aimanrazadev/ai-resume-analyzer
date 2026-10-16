@@ -5,6 +5,7 @@ export const APPLICATION_STATUSES = [
   "rejected",
 ];
 
+// Maps legacy or empty status values to a canonical application status.
 export function normalizeApplicationStatus(status) {
   const value = String(status || "not-reviewed")
     .trim()
@@ -23,6 +24,7 @@ export function normalizeApplicationStatus(status) {
   return APPLICATION_STATUSES.includes(value) ? value : "not-reviewed";
 }
 
+// Formats a canonical application status for display.
 export function formatApplicationStatus(status) {
   return normalizeApplicationStatus(status)
     .split("-")

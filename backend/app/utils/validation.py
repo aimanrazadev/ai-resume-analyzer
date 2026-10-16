@@ -6,6 +6,7 @@ from typing import Any
 from fastapi import HTTPException
 
 
+# Validate email format.
 def validate_email(email: str) -> str:
     """Validate email format."""
     if not email or not isinstance(email, str):
@@ -23,6 +24,7 @@ def validate_email(email: str) -> str:
     return email
 
 
+# Validate password strength.
 def validate_password(password: str) -> None:
     """Validate password strength."""
     if not password or not isinstance(password, str):
@@ -35,6 +37,7 @@ def validate_password(password: str) -> None:
         raise HTTPException(status_code=400, detail="Password too long (max 128 characters)")
 
 
+# Validate a string field with common rules.
 def validate_string_field(
     value: Any,
     field_name: str,
@@ -75,6 +78,7 @@ def validate_string_field(
     return value
 
 
+# Validate an integer field.
 def validate_integer_field(
     value: Any,
     field_name: str,
@@ -109,6 +113,7 @@ def validate_integer_field(
     return value
 
 
+# Validate user role.
 def validate_role(role: str) -> str:
     """Validate user role."""
     if not role or not isinstance(role, str):
@@ -126,6 +131,7 @@ def validate_role(role: str) -> str:
     return role
 
 
+# Validate job status.
 def validate_job_status(status: str | None) -> str:
     """Validate job status."""
     if not status:

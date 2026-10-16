@@ -20,6 +20,7 @@ export const DEFAULT_JOB_FORM_DATA = {
   ],
 };
 
+// Checks whether a job has the fields required for active publication.
 export function hasRequiredActiveJobFields(formData) {
   return Boolean(
     formData?.jobTitle &&
@@ -29,6 +30,7 @@ export function hasRequiredActiveJobFields(formData) {
   );
 }
 
+// Maps create-job form state into the canonical API payload.
 export function buildJobFormPayload(formData, status) {
   const isDraft = status === "draft";
   const nonNegotiables = Array.isArray(formData?.nonNegotiables)
@@ -57,6 +59,7 @@ export function buildJobFormPayload(formData, status) {
   };
 }
 
+// Returns a fresh copy of the default create-job form state.
 export function toCreateJobResetData() {
   return {
     ...DEFAULT_JOB_FORM_DATA,

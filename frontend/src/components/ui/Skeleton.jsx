@@ -1,3 +1,4 @@
+// Renders a reusable rectangular loading placeholder.
 export function SkeletonBlock({ className = "", rounded = true, ...props }) {
   return (
     <div
@@ -8,6 +9,7 @@ export function SkeletonBlock({ className = "", rounded = true, ...props }) {
   );
 }
 
+// Renders one or more text-line loading placeholders.
 export function SkeletonText({ lines = 1, className = "" }) {
   return (
     <div className={`ds-skeleton-text ${className}`.trim()} aria-hidden="true">
@@ -18,6 +20,7 @@ export function SkeletonText({ lines = 1, className = "" }) {
   );
 }
 
+// Renders the default loading placeholder variant.
 export default function Skeleton({ className = "" }) {
   return <SkeletonBlock className={className} />;
 }

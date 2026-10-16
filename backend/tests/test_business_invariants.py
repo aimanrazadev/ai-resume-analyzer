@@ -8,7 +8,7 @@ from app.modules.applications.status import (
     validate_application_status,
 )
 from app.services.job_service import _validate_range_pair
-from app.services.scoring_service import compute_final_score, score_application
+from app.ml.scoring_service import compute_final_score, score_application
 
 
 class ApplicationStatusTests(unittest.TestCase):

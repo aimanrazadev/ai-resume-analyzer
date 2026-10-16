@@ -1,6 +1,7 @@
 import { getRingMetrics } from "../../shared/utils/matchScore";
 import { getScoreTone } from "../../shared/utils/scores";
 
+// Renders a circular visualization of a normalized match score.
 export default function ScoreRing({ score = 0, size = 72, label = "Match score" }) {
   const strokeWidth = Math.max(5, Math.round(size * 0.09));
   const radius = (size - strokeWidth) / 2;

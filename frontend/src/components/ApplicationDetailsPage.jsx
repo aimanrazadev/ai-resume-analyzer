@@ -3,6 +3,7 @@ import { Navigate, useNavigate, useParams } from "react-router-dom";
 import AppliedJobDetails from "./AppliedJobDetails";
 import { useAuth } from "../shared/auth/useAuth";
 
+// Connects the application-details URL to the shared details view.
 export default function ApplicationDetailsPage() {
   const navigate = useNavigate();
   const params = useParams();

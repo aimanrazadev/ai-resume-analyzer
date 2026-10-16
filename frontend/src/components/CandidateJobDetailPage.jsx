@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import JobDetailModal from "./JobDetailModal";
 
+// Connects the candidate job-detail URL to the shared job modal.
 export default function CandidateJobDetailPage() {
   const navigate = useNavigate();
   const params = useParams();

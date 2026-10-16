@@ -11,10 +11,12 @@ from ..models.analysis_task import AnalysisTask
 TASK_TTL_HOURS = 24
 
 
+# Returns the current UTC timestamp for task persistence.
 def _now() -> datetime:
     return datetime.utcnow()
 
 
+# Serializes a task value for database storage.
 def _serialize(value: Any) -> str | None:
     if value is None:
         return None
@@ -24,6 +26,7 @@ def _serialize(value: Any) -> str | None:
         return json.dumps({"value": str(value)})
 
 
+# Deserializes a stored task value without propagating malformed JSON.
 def _deserialize(value: str | None) -> Any:
     if not value:
         return None
@@ -33,6 +36,7 @@ def _deserialize(value: str | None) -> Any:
         return None
 
 
+# Converts an analysis-task model into an internal task dictionary.
 def _row_to_task(row: AnalysisTask) -> dict[str, Any]:
     return {
         "task_id": row.id,
@@ -48,6 +52,7 @@ def _row_to_task(row: AnalysisTask) -> dict[str, Any]:
     }
 
 
+# Creates task.
 def create_task(*, task_id: str, user_id: int, job_id: int) -> None:
     db = SessionLocal()
     try:
@@ -69,6 +74,7 @@ def create_task(*, task_id: str, user_id: int, job_id: int) -> None:
         db.close()
 
 
+# Updates task.
 def update_task(*, task_id: str, percent: int | None = None, message: str | None = None) -> None:
     db = SessionLocal()
     try:
@@ -89,6 +95,7 @@ def update_task(*, task_id: str, percent: int | None = None, message: str | None
         db.close()
 
 
+# Marks complete task.
 def complete_task(*, task_id: str, result: Any) -> None:
     db = SessionLocal()
     try:
@@ -110,6 +117,7 @@ def complete_task(*, task_id: str, result: Any) -> None:
         db.close()
 
 
+# Marks failed task.
 def fail_task(*, task_id: str, error_message: str) -> None:
     db = SessionLocal()
     try:
@@ -130,6 +138,7 @@ def fail_task(*, task_id: str, error_message: str) -> None:
         db.close()
 
 
+# Returns task.
 def get_task(*, task_id: str) -> dict[str, Any] | None:
     db = SessionLocal()
     try:
@@ -139,6 +148,7 @@ def get_task(*, task_id: str) -> dict[str, Any] | None:
         db.close()
 
 
+# Converts stored task values into API-safe data.
 def _public_value(value: Any) -> Any:
     if isinstance(value, dict):
         return {k: _public_value(v) for k, v in value.items() if not str(k).startswith("_")}
@@ -147,6 +157,7 @@ def _public_value(value: Any) -> Any:
     return value
 
 
+# Returns the candidate-safe progress view for an analysis task.
 def public_view(task: dict[str, Any]) -> dict[str, Any]:
     return {
         "task_id": task.get("task_id"),

@@ -1,5 +1,6 @@
 import { ScoreRing, StatusBadge } from "../ui";
 
+// Renders the stored match score, recommendation, and application status.
 export default function ApplicationScorePanel({
   applicationId,
   app,

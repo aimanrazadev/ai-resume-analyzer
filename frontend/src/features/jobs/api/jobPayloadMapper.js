@@ -22,6 +22,7 @@ const FIELD_MAPPERS = {
   draft_step: (data) => data?.draft_step,
 };
 
+// Maps frontend job fields to backend API field names.
 export function toJobApiPayload(data, { includeDefaults = false } = {}) {
   const payload = {};
 

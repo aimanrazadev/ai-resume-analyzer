@@ -2,6 +2,7 @@ import CandidateSummary from "./CandidateSummary";
 import SkillSnapshot from "./SkillSnapshot";
 import StrengthsWeaknesses from "./StrengthsWeaknesses";
 
+// Renders collapsible detailed AI reasoning for an application.
 export default function AnalysisDetails({
   analysis,
   app,

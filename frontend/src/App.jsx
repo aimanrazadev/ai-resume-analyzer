@@ -5,6 +5,7 @@ import LoginSignup from "./auth/LoginSignup";
 import ApplicationDetailsPage from "./components/ApplicationDetailsPage";
 import { useAuth } from "./shared/auth/useAuth";
 
+// Protects private routes and redirects users who lack the required session or role.
 function RequireAuth({ user, role, allowedRole, children }) {
   const location = useLocation();
 
@@ -18,16 +19,19 @@ function RequireAuth({ user, role, allowedRole, children }) {
   return children;
 }
 
+// Defines the application routes and coordinates authentication redirects.
 export default function App() {
   const navigate = useNavigate();
   const { user, role, login, logout } = useAuth();
 
+  // Stores the authenticated user and redirects to the correct role dashboard.
   const handleLoginSuccess = (nextUser) => {
     login(nextUser);
     const nextRole = nextUser?.role || nextUser?.userType;
     navigate(nextRole === "candidate" ? "/candidate" : "/recruiter", { replace: true });
   };
 
+  // Clears the active session and returns the user to the login page.
   const handleLogout = () => {
     logout();
     navigate("/", { replace: true });

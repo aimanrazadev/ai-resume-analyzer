@@ -1,6 +1,7 @@
 import { SkillPill } from "../ui";
 import { normalizeSkill } from "../../shared/utils/skills";
 
+// Renders required skills as deterministic matched or missing pills.
 export default function SkillSnapshot({ skillSnapshot }) {
   if (!skillSnapshot?.matched?.length && !skillSnapshot?.missing?.length) {
     return null;

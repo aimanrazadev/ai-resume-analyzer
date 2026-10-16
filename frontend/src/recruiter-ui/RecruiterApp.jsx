@@ -17,6 +17,7 @@ import Jobs from "./Jobs";
 import Candidates from "./Candidates";
 import { useAuth } from "../shared/auth/useAuth";
 
+// Loads the recruiter job-detail route and connects its draft actions.
 function RecruiterJobDetailRoute({ onContinueDraft }) {
   const navigate = useNavigate();
   const { jobId } = useParams();
@@ -35,6 +36,7 @@ function RecruiterJobDetailRoute({ onContinueDraft }) {
   );
 }
 
+// Renders the recruiter shell and coordinates dashboard, job, and candidate routes.
 export default function RecruiterApp({ onLogout }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -61,11 +63,13 @@ export default function RecruiterApp({ onLogout }) {
     return "dashboard";
   }, [location?.pathname]);
 
+  // Opens a clean create-job form.
   const handleCreateClick = () => {
     setDraftEditing(null);
     navigate("/recruiter/jobs/new");
   };
 
+  // Navigates between recruiter views with optional filter state.
   const handleNavigate = (view, options = {}) => {
     if (view === "candidates") {
       setCandidatesInitialStatus(options.statusFilter || "all");

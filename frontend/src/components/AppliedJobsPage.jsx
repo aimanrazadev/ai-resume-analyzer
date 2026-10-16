@@ -5,6 +5,7 @@ import { jobAPI } from "../shared/utils/api";
 import { PageTransition, ScoreRing, SkeletonBlock, SkeletonText, StatusBadge } from "./ui";
 import { formatLongDate } from "../shared/utils/dates";
 
+// Loads and renders the candidate's submitted applications.
 export default function AppliedJobsPage({ onCountChange, onViewDetails }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");

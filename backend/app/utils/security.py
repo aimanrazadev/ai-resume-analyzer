@@ -1,6 +1,7 @@
 import bcrypt
 
 
+# Hash password using bcrypt directly (bypasses passlib+version issues).
 def hash_password(password: str) -> str:
     """
     Hash password using bcrypt directly (bypasses passlib+version issues).
@@ -19,6 +20,7 @@ def hash_password(password: str) -> str:
     return hashed.decode("utf-8")
 
 
+# Verifies a plaintext password against its stored bcrypt hash.
 def verify_password(password: str, hashed: str) -> bool:
     try:
         if not password or not hashed:

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { jobAPI } from "../shared/utils/api";
 import { PageTransition, SkeletonBlock, SkeletonText } from "../components/ui";
 
+// Calculates the percentage change between current and previous counts.
 const pctChange = (current, previous) => {
   const cur = Number(current) || 0;
   const prev = Number(previous) || 0;
@@ -10,6 +11,7 @@ const pctChange = (current, previous) => {
   return ((cur - prev) / prev) * 100;
 };
 
+// Normalizes a dashboard metric returned by the backend.
 const metricFromServer = (metric, rangeLabel) => {
   const current = Number(metric?.current) || 0;
   const previous = Number(metric?.previous) || 0;
@@ -30,6 +32,7 @@ const EMPTY_METRICS = {
   rejected: { current: 0, previous: 0, change: 0, rangeLabel: "vs last month" },
 };
 
+// Loads recruiter dashboard metrics and recent candidates.
 const useDashboardCounts = () => {
   const [loading, setLoading] = useState(true);
   const [metrics, setMetrics] = useState(EMPTY_METRICS);
@@ -69,13 +72,16 @@ const useDashboardCounts = () => {
   return { metrics, recent, loading };
 };
 
+// Renders recruiter metrics and the recent-candidate summary.
 export default function Dashboard({ onNavigate }) {
   const { metrics, recent, loading } = useDashboardCounts();
 
+  // Opens the recruiter view represented by a dashboard metric.
   const handleCardClick = (view, options = {}) => {
     onNavigate?.(view, options);
   };
 
+  // Renders a metric comparison with the appropriate semantic tone.
   const renderChange = (change, rangeLabel) => {
     const value = Math.round(change || 0);
     const sign = value > 0 ? "+" : "";
@@ -83,6 +89,7 @@ export default function Dashboard({ onNavigate }) {
     return <div className={cls}>{`${sign}${value}% ${rangeLabel}`}</div>;
   };
 
+  // Renders one interactive recruiter metric card.
   const renderMetricCard = ({ className, title, label, metric, statusFilter }) => (
     <div
       className={`summary-card ${className} clickable-card`}
@@ -96,6 +103,7 @@ export default function Dashboard({ onNavigate }) {
     </div>
   );
 
+  // Renders placeholder cards while dashboard metrics load.
   const renderMetricSkeletons = () => (
     <div className="summary-cards" aria-label="Loading dashboard metrics">
       {Array.from({ length: 6 }).map((_, index) => (

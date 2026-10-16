@@ -7,6 +7,7 @@ import AppliedJobsPage from "../components/AppliedJobsPage";
 import CandidateJobDetailPage from "../components/CandidateJobDetailPage";
 import { useAuth } from "../shared/auth/useAuth";
 
+// Renders the candidate shell, navigation, routes, and account identity.
 export default function CandidateApp({ onLogout }) {
   const navigate = useNavigate();
   const location = useLocation();

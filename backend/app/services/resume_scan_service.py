@@ -6,17 +6,18 @@ from fastapi import HTTPException
 from ..database import SessionLocal
 from ..models.candidate import Candidate
 from ..models.job import Job
-from ..services.ai_service import analyze_resume_for_job
+from ..ai.service import analyze_resume_for_job
 from ..services.application_service import classify_required_skills_from_text
 from ..services.application_serializer import job_required_skills_list
-from ..services.embedding_service import embed_text
-from ..services.matching_pipeline import evaluate_candidate_for_job
+from ..ml.embedding_service import embed_text
+from ..ml.matching_pipeline import evaluate_candidate_for_job
 from ..services.progress_tracker import complete_task, fail_task, update_task
-from ..services.resume_extractor import extract_and_clean_resume_text
-from ..services.resume_parser import parse_resume_text
-from ..services.similarity import cosine_similarity
+from ..text_extraction.resume_extractor import extract_and_clean_resume_text
+from ..nlp.resume_parser import parse_resume_text
+from ..ml.similarity import cosine_similarity
 
 
+# Returns cleaned resume text or raises the appropriate extraction error.
 def validated_extracted_text(extraction: dict) -> str:
     text_value = str(extraction.get("clean_text") or "").strip()
     if extraction.get("extraction_status") == "failed" or not text_value:
@@ -27,6 +28,7 @@ def validated_extracted_text(extraction: dict) -> str:
     return text_value
 
 
+# Builds storable extraction metadata without duplicating resume text.
 def extraction_metadata(extraction: dict) -> dict:
     return {
         key: value
@@ -35,6 +37,7 @@ def extraction_metadata(extraction: dict) -> dict:
     }
 
 
+# Executes the complete extraction, parsing, AI, embedding, and scoring scan pipeline.
 async def run_scan_task(
     *,
     task_id: str,
@@ -53,6 +56,7 @@ async def run_scan_task(
         if not job or not candidate:
             raise RuntimeError("Job or candidate not found")
 
+        # Persists one progress update for the candidate's active scan task.
         def prog(percent: int, message: str) -> None:
             update_task(task_id=task_id, percent=percent, message=message)
 

@@ -5,6 +5,7 @@ from uuid import uuid4
 from fastapi import HTTPException, UploadFile
 
 
+# Validates resume upload.
 def validate_resume_upload(
     file: UploadFile | None,
     *,
@@ -25,6 +26,7 @@ def validate_resume_upload(
     return original_filename, ext
 
 
+# Builds resume storage path.
 def build_resume_storage_path(
     *,
     upload_dir: str,
@@ -38,6 +40,7 @@ def build_resume_storage_path(
     return base_dir / stored_filename, stored_filename
 
 
+# Deletes an uploaded file when its path exists.
 def safe_unlink(path: Path | str | None) -> None:
     if not path:
         return
@@ -49,6 +52,7 @@ def safe_unlink(path: Path | str | None) -> None:
         pass
 
 
+# Saves upload file.
 async def save_upload_file(file: UploadFile, dest: Path, *, max_bytes: int) -> int:
     dest.parent.mkdir(parents=True, exist_ok=True)
     size = 0
@@ -76,6 +80,7 @@ async def save_upload_file(file: UploadFile, dest: Path, *, max_bytes: int) -> i
     return size
 
 
+# Copies scan to application storage.
 def copy_scan_to_application_storage(
     *,
     scan_file: Path,

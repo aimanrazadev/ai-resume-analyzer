@@ -26,8 +26,10 @@ const NON_MATCHING_SKILL_KEYS = new Set([
   "analytical thinking"
 ]);
 
+// Collapses whitespace and trims a recruiter-entered skill.
 const normalizeSkill = (skill) => String(skill || "").replace(/\s+/g, " ").trim();
 
+// Creates a canonical comparison key for a skill label.
 const skillKey = (skill) =>
   normalizeSkill(skill)
     .toLowerCase()
@@ -35,6 +37,7 @@ const skillKey = (skill) =>
     .replace(/[^a-z0-9+#.]+/g, " ")
     .trim();
 
+// Normalizes and deduplicates a list of required skills.
 const uniqueSkills = (skills) => {
   const seen = new Set();
   return skills.filter((skill) => {
@@ -51,6 +54,7 @@ const SYSTEM_REQUIRED_SKILLS = uniqueSkills(ALL_SKILLS).filter(
 
 const skillLookup = new Map(SYSTEM_REQUIRED_SKILLS.map((skill) => [skillKey(skill), skill]));
 
+// Renders and manages the recruiter job creation and draft form.
 export default function CreateJob({ onClose, onCreated, draftJobId = null, initialDraft = null }) {
   const { user, role } = useAuth();
   const isEditingDraft = useMemo(() => Boolean(draftJobId), [draftJobId]);
@@ -89,10 +93,12 @@ export default function CreateJob({ onClose, onCreated, draftJobId = null, initi
       .slice(0, 15);
   }, [skillSearch, selectedSkillKeys]);
 
+  // Checks whether the current form already contains a skill.
   const hasSkill = (skill) => {
     return selectedSkillKeys.has(skillKey(skill));
   };
 
+  // Validates and adds one recognized technical skill to the job.
   const handleAddSkill = (skill, { keepInputOpen = true, showWarning = true } = {}) => {
     const normalized = normalizeSkill(skill);
     if (!normalized) return;
@@ -115,6 +121,7 @@ export default function CreateJob({ onClose, onCreated, draftJobId = null, initi
     setSkillsDropdown(keepInputOpen);
   };
 
+  // Removes one required skill from the job form.
   const handleRemoveSkill = (skill) => {
     setFormData((prev) => ({
       ...prev,
@@ -122,6 +129,7 @@ export default function CreateJob({ onClose, onCreated, draftJobId = null, initi
     }));
   };
 
+  // Parses pasted skill text and adds only recognized unique skills.
   const addSkillsFromText = (value) => {
     const pieces = String(value || "")
       .split(/[,;\n\t]+/)
@@ -151,6 +159,7 @@ export default function CreateJob({ onClose, onCreated, draftJobId = null, initi
     setSkillsDropdown(true);
   };
 
+  // Adds typed skills when Enter or comma is pressed.
   const handleSkillKeyDown = (e) => {
     if (["Enter", ",", "Tab"].includes(e.key) && skillSearch.trim()) {
       e.preventDefault();
@@ -164,6 +173,7 @@ export default function CreateJob({ onClose, onCreated, draftJobId = null, initi
     }
   };
 
+  // Processes a pasted list of skills without duplicate entries.
   const handleSkillPaste = (e) => {
     const text = e.clipboardData?.getData("text") || "";
     if (!/[,\n;\t]/.test(text)) return;
@@ -171,10 +181,12 @@ export default function CreateJob({ onClose, onCreated, draftJobId = null, initi
     addSkillsFromText(text);
   };
 
+  // Updates one form field while clearing any previous validation message.
   const handleInputChange = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
+  // Preserves readable list formatting inside the job description field.
   const handleJobDescriptionKeyDown = (e) => {
     if (e.key !== "Enter") return;
     const value = formData.jobDescription || "";
@@ -202,12 +214,14 @@ export default function CreateJob({ onClose, onCreated, draftJobId = null, initi
     });
   };
 
+  // Updates one non-negotiable requirement row.
   const handleRequirementChange = (index, value) => {
     const updated = [...formData.nonNegotiables];
     updated[index] = value;
     setFormData(prev => ({ ...prev, nonNegotiables: updated }));
   };
 
+  // Appends an empty non-negotiable requirement row.
   const addRequirement = () => {
     setFormData(prev => ({
       ...prev,
@@ -215,11 +229,13 @@ export default function CreateJob({ onClose, onCreated, draftJobId = null, initi
     }));
   };
 
+  // Removes one non-negotiable requirement row.
   const removeRequirement = (index) => {
     const updated = formData.nonNegotiables.filter((_, i) => i !== index);
     setFormData(prev => ({ ...prev, nonNegotiables: updated }));
   };
 
+  // Validates and submits the current form action.
   const handleSubmit = async () => {
     // Validation
     if (!hasRequiredActiveJobFields(formData)) {
@@ -268,6 +284,7 @@ export default function CreateJob({ onClose, onCreated, draftJobId = null, initi
     }
   };
 
+  // Validates and persists the current job as a draft.
   const handleSaveDraft = async () => {
     setIsSavingDraft(true);
     setError("");

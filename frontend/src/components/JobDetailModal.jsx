@@ -15,6 +15,7 @@ import CandidateJobDetail from "./job-detail/CandidateJobDetail";
 import RecruiterJobDetail from "./job-detail/RecruiterJobDetail";
 import "./JobDetailModal.css";
 
+// Converts resume-scan failures into concise candidate-facing messages.
 function cleanScanError(message) {
   const text = String(message || "").trim();
   if (!text) return "Analysis failed. Please try again.";
@@ -31,6 +32,7 @@ function cleanScanError(message) {
   return text;
 }
 
+// Shortens analysis text for the compact pre-application result.
 function briefify(text) {
   const value = String(text || "").trim();
   if (!value) return "-";
@@ -40,6 +42,7 @@ function briefify(text) {
   return out.length > 320 ? `${out.slice(0, 320).trim()}...` : out;
 }
 
+// Splits a job description into readable content blocks.
 function getDescriptionBullets(description) {
   const raw = String(description || "").trim();
   if (!raw) return [];
@@ -56,6 +59,7 @@ function getDescriptionBullets(description) {
     .slice(0, 18);
 }
 
+// Loads and coordinates recruiter and candidate job-detail actions.
 export default function JobDetailModal({ jobId, onClose, onContinueDraft, onApplied }) {
   const navigate = useNavigate();
   const { role } = useAuth();
@@ -233,6 +237,7 @@ export default function JobDetailModal({ jobId, onClose, onContinueDraft, onAppl
     const start = performance.now();
     const duration = 900;
 
+    // Updates the visible progress state for the active operation.
     const tick = (now) => {
       const progressRatio = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - progressRatio, 3);
@@ -252,7 +257,9 @@ export default function JobDetailModal({ jobId, onClose, onContinueDraft, onAppl
     };
   }, [applyResult]);
 
+  // Polls the backend until the resume analysis task finishes.
   const startPoll = (taskId) => {
+    // Fetches one analysis-task update and schedules the next check when needed.
     const poll = async () => {
       const statusRes = await jobAPI.applyStatus(taskId);
       const task = statusRes?.task;
@@ -293,6 +300,7 @@ export default function JobDetailModal({ jobId, onClose, onContinueDraft, onAppl
     return poll();
   };
 
+  // Stops and clears the current analysis polling timer.
   const clearActivePoll = () => {
     if (pollRef.current) {
       clearInterval(pollRef.current);
@@ -300,6 +308,7 @@ export default function JobDetailModal({ jobId, onClose, onContinueDraft, onAppl
     }
   };
 
+  // Uploads a resume and starts job-specific analysis.
   const runScan = async (file) => {
     setApplyError("");
     setApplyResult(null);
@@ -322,6 +331,7 @@ export default function JobDetailModal({ jobId, onClose, onContinueDraft, onAppl
     }
   };
 
+  // Creates an application from the candidate's completed scan.
   const runApply = async () => {
     setApplyError("");
     setApplying(true);
@@ -352,6 +362,7 @@ export default function JobDetailModal({ jobId, onClose, onContinueDraft, onAppl
     }
   };
 
+  // Saves recruiter edits to the current job.
   const handleSave = async () => {
     setError("");
     setSaving(true);
@@ -371,6 +382,7 @@ export default function JobDetailModal({ jobId, onClose, onContinueDraft, onAppl
     }
   };
 
+  // Permanently removes the selected job after confirmation.
   const handleDelete = async () => {
     if (!window.confirm("Delete this job?")) return;
     setError("");
@@ -385,6 +397,7 @@ export default function JobDetailModal({ jobId, onClose, onContinueDraft, onAppl
     }
   };
 
+  // Returns to the appropriate job list without losing draft context.
   const handleBack = () => {
     if (typeof onClose === "function") {
       onClose();

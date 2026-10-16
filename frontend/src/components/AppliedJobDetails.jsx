@@ -10,12 +10,14 @@ import CandidateInfo from "./application-details/CandidateInfo";
 import JobInformation from "./application-details/JobInformation";
 import "./AppliedJobDetails.css";
 
+// Selects the concise candidate summary shown in application details.
 const getShortVerdict = (analysis) => {
   const text = String(analysis?.candidate_summary || "").trim();
   if (!text) return "No AI summary was saved for this application.";
   return text;
 };
 
+// Builds matched and missing skill groups from stored analysis data.
 const classifySkillSnapshot = ({ analysis }) => {
   const matched = cleanList(analysis?.matched_skills, 40);
   const missing = cleanList(analysis?.missing_skills, 40);
@@ -25,6 +27,7 @@ const classifySkillSnapshot = ({ analysis }) => {
   return { matched: safeMatched, missing: safeMissing };
 };
 
+// Limits detailed AI reasoning to a compact paragraph and sentence count.
 const limitReasoningParagraphs = (text, maxParagraphs = 2, maxSentencesPerParagraph = 3) => {
   const cleanText = String(text || "").replace(/\s+/g, " ").trim();
   if (!cleanText) return "";
@@ -37,6 +40,7 @@ const limitReasoningParagraphs = (text, maxParagraphs = 2, maxSentencesPerParagr
   return paragraphs.filter(Boolean).join("\n\n");
 };
 
+// Selects and formats the stored detailed AI reasoning.
 const detailedReasoningText = (analysis) => {
   const source =
     analysis?.reasoning ||
@@ -48,6 +52,7 @@ const detailedReasoningText = (analysis) => {
   return limitReasoningParagraphs(source, 2, 3);
 };
 
+// Converts stored job-description text into readable paragraphs and bullets.
 const formatJobDescription = (description) => {
   const text = String(description || "").replace(/\\n/g, "\n").trim();
   if (!text) return null;
@@ -82,6 +87,7 @@ const formatJobDescription = (description) => {
   return blocks;
 };
 
+// Renders the application-details loading placeholder.
 function ApplicationDetailsSkeleton() {
   return (
     <div className="ajd-card ajd-detail-skeleton">
@@ -98,6 +104,7 @@ function ApplicationDetailsSkeleton() {
   );
 }
 
+// Renders the message shown while application analysis is still running.
 function PendingAnalysisNotice() {
   return (
     <div className="ajd-pending">
@@ -109,6 +116,7 @@ function PendingAnalysisNotice() {
   );
 }
 
+// Loads and renders the shared candidate or recruiter application analysis.
 export default function AppliedJobDetails({ applicationId, onBack }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -144,6 +152,7 @@ export default function AppliedJobDetails({ applicationId, onBack }) {
     setData(null);
     setPollingAnalysis(false);
 
+    // Fetches the latest application details for polling.
     const fetchOnce = async () => {
       const res = await jobAPI.applicationDetails(applicationId);
       if (!alive) return null;
@@ -200,6 +209,7 @@ export default function AppliedJobDetails({ applicationId, onBack }) {
     },
   });
 
+  // Downloads the authenticated application's resume as a browser file.
   const downloadResume = async () => {
     if (!applicationId || downloading) return;
     setDownloading(true);

@@ -7,7 +7,7 @@ from ..models.application import Application
 from ..models.candidate import Candidate
 from ..models.job import Job
 from ..models.resume import Resume
-from ..modules.matching.skills import normalize_required_skills
+from ..nlp.skills import normalize_required_skills
 from ..services.application_service import (
     ai_analysis_payload,
     analysis_conflicts_with_skill_snapshot,
@@ -19,10 +19,12 @@ from ..services.application_service import (
 from ..utils.json_utils import safe_json_loads
 
 
+# Converts a date-like database value to its API representation.
 def _date_value(value):
     return value.isoformat() if isinstance(value, datetime) else value
 
 
+# Serializes a job model into its public API representation.
 def job_to_public(job: Job, *, include_draft: bool = False) -> dict:
     payload = {
         "id": job.id,
@@ -59,6 +61,7 @@ def job_to_public(job: Job, *, include_draft: bool = False) -> dict:
     return payload
 
 
+# Builds the compact application payload used in lists.
 def application_brief_payload(application: Application) -> dict:
     return {
         "id": int(application.id),
@@ -70,6 +73,7 @@ def application_brief_payload(application: Application) -> dict:
     }
 
 
+# Builds the response returned for a duplicate job application attempt.
 def already_applied_response(application: Application) -> dict:
     return {
         "success": True,
@@ -78,6 +82,7 @@ def already_applied_response(application: Application) -> dict:
     }
 
 
+# Builds the candidate-facing application status payload.
 def application_status_payload(application: Application) -> dict:
     return {
         "id": int(application.id),
@@ -89,6 +94,7 @@ def application_status_payload(application: Application) -> dict:
     }
 
 
+# Serializes candidate applications for the applied-jobs page.
 def applied_jobs_payload(applications: list[Application]) -> list[dict]:
     return [
         {
@@ -102,12 +108,14 @@ def applied_jobs_payload(applications: list[Application]) -> list[dict]:
     ]
 
 
+# Decodes and normalizes a job's stored required-skills list.
 def job_required_skills_list(job: Job | None) -> list[str]:
     if not job:
         return []
     return normalize_required_skills(getattr(job, "required_skills", None)) or []
 
 
+# Builds the authorized application-details response from stored models.
 def application_details_payload(*, db: Session, application: Application, candidate: Candidate | None) -> dict:
     job = application.job
     breakdown = safe_json_loads(application.score_breakdown_json, default=None, expected_type=dict)
@@ -186,6 +194,7 @@ def application_details_payload(*, db: Session, application: Application, candid
     }
 
 
+# Builds the response returned after an application is created.
 def created_application_response(
     *,
     application: Application,

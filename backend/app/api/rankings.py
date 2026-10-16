@@ -13,6 +13,7 @@ from .recruiter import _application_row
 router = APIRouter(prefix="/jobs", tags=["Jobs"])
 
 
+# Returns a recruiter's candidates ordered by stored final score.
 @router.get("/{job_id:int}/ranked_candidates")
 def ranked_candidates(
     job_id: int,

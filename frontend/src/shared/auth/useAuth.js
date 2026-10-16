@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import { AuthContext } from "./authContextValue";
 
+// Returns the authentication context and enforces provider usage.
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {

@@ -1,6 +1,7 @@
 import { SkillPill } from "../ui";
 import { cleanList } from "../../shared/utils/skills";
 
+// Renders evidence-based strengths and genuine requirement gaps.
 export default function StrengthsWeaknesses({ analysis }) {
   return (
     <div className="ajd-insight-grid">

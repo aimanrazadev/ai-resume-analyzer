@@ -10,6 +10,7 @@ from ..utils.security import hash_password, verify_password
 from ..utils.validation import validate_email, validate_password, validate_role
 
 
+# Validates and creates a role-specific user account and JWT.
 def signup_user(db: Session, *, email: str, password: str, role: str, name: str | None) -> dict:
     email = validate_email(email)
     validate_password(password)
@@ -50,6 +51,7 @@ def signup_user(db: Session, *, email: str, password: str, role: str, name: str 
     }
 
 
+# Validates credentials and returns the authenticated user and JWT.
 def login_user(db: Session, *, email: str, password: str, role: str | None) -> dict:
     email = validate_email(email)
     if not password:

@@ -5,6 +5,7 @@ import { jobAPI } from "../shared/utils/api";
 import { PageTransition, SkeletonBlock, SkeletonText } from "../components/ui";
 import { formatDate } from "../shared/utils/dates";
 
+// Loads and renders the recruiter's jobs with status filters and statistics.
 export default function Jobs({ onViewJob, initialFilter = "all", onAllJobCountChange, onTopbarTitleChange }) {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -61,6 +62,7 @@ export default function Jobs({ onViewJob, initialFilter = "all", onAllJobCountCh
     loadJobsAndCounts();
   }, [loadJobsAndCounts]);
 
+  // Permanently removes the selected job after confirmation.
   const handleDelete = async (jobId) => {
     if (!window.confirm("Are you sure you want to delete this job?")) {
       return;
@@ -74,6 +76,7 @@ export default function Jobs({ onViewJob, initialFilter = "all", onAllJobCountCh
     }
   };
 
+  // Closes the selected job through the job update API.
   const handleCloseJob = async (jobId) => {
     if (!window.confirm("Close this job posting? Candidates will no longer be able to apply.")) {
       return;
@@ -87,6 +90,7 @@ export default function Jobs({ onViewJob, initialFilter = "all", onAllJobCountCh
     }
   };
 
+  // Returns the display label and style class for a job status.
   const getStatusBadge = (status) => {
     const statusConfig = {
       active: { label: "Active", className: "status-active" },
@@ -99,7 +103,9 @@ export default function Jobs({ onViewJob, initialFilter = "all", onAllJobCountCh
     return <span className={`status-badge ${config.className}`}>{config.label}</span>;
   };
 
+  // Formats a job count while its value is loading.
   const fmtCount = (n) => (typeof n === "number" ? n : "…");
+  // Formats an optional job statistic for compact display.
   const fmtStat = (n) => (typeof n === "number" ? n : "—");
   const topbarTitle = useMemo(() => {
     const labels = {

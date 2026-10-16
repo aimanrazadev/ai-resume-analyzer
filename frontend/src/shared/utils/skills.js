@@ -41,11 +41,13 @@ export const SKILL_ALIASES = {
   teamwork: "teamwork",
 };
 
+// Cleans, deduplicates, and limits a list of displayed skill values.
 export function cleanList(items = [], limit = 6) {
   if (!Array.isArray(items)) return [];
   return [...new Set(items.map((item) => String(item || "").trim()).filter(Boolean))].slice(0, limit);
 }
 
+// Collapses whitespace and trims a recruiter-entered skill.
 export function normalizeSkill(skill) {
   const normalized = String(skill || "")
     .toLowerCase()
@@ -56,6 +58,7 @@ export function normalizeSkill(skill) {
   return SKILL_ALIASES[normalized] || SKILL_ALIASES[compact] || normalized;
 }
 
+// Deduplicates skills by canonical key while honoring exclusions.
 export function uniqueByNormalizedSkill(items = [], excludeKeys = new Set()) {
   const seen = new Set(excludeKeys);
   const result = [];

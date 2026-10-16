@@ -16,11 +16,13 @@ ERROR_MESSAGES = {
 }
 
 
+# Get a user-friendly error message.
 def get_error_message(error_key: str, default: str | None = None) -> str:
     """Get a user-friendly error message."""
     return ERROR_MESSAGES.get(error_key, default or ERROR_MESSAGES["server_error"])
 
 
+# Handle database errors with user-friendly messages.
 def handle_database_error(error: Exception, operation: str = "") -> HTTPException:
     """Handle database errors with user-friendly messages."""
     logger.error(f"Database error during {operation}: {error}")

@@ -3,8 +3,10 @@ import { formatDate } from "../../shared/utils/dates";
 import { getScoreTone } from "../../shared/utils/scores";
 import "../AppliedJobDetails.css";
 
+// Constrains a numeric score to the inclusive 0–100 range.
 const clampPercent = (value) => Math.max(0, Math.min(100, Number(value) || 0));
 
+// Renders candidate job details, resume scanning, and application controls.
 export default function CandidateJobDetail({
   loading,
   error,
@@ -63,11 +65,13 @@ export default function CandidateJobDetail({
   const hasScanResult = Boolean(applyResult && applyResult.final_score !== undefined && applyResult.final_score !== null);
   const analysis = applyResult?.ai_analysis || null;
 
+  // Opens the hidden resume file input.
   const openFilePicker = () => {
     uploadModeRef.current = "scan";
     resumeInputRef.current?.click();
   };
 
+  // Applies to the job using the candidate's completed resume scan.
   const applyWithScan = async () => {
     if (!canApplyAfterScan) {
       setApplyError("Please scan your resume first. You can apply after the match score is generated.");
@@ -270,6 +274,7 @@ export default function CandidateJobDetail({
   );
 }
 
+// Renders the pre-application score and AI explanation.
 function CandidateScanResult({ applyResult, briefify, cleanScanError }) {
   if (applyResult.ai_error) {
     return (
