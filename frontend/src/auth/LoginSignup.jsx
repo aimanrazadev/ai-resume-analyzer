@@ -5,7 +5,7 @@ import { authAPI } from "../shared/utils/api";
 // Renders and manages the shared recruiter and candidate authentication form.
 export default function LoginSignup({ onLoginSuccess }) {
   const [isLogin, setIsLogin] = useState(false);
-  const [userType, setUserType] = useState("recruiter"); // "recruiter" or "candidate"
+  const [userType, setUserType] = useState("recruiter");
   const [formData, setFormData] = useState({
     email: "",
     name: "",
@@ -39,7 +39,6 @@ export default function LoginSignup({ onLoginSuccess }) {
     setMessage(null);
     setLoading(true);
 
-    // info Validation
     if (!formData.email || !formData.password) {
       setAuthMessage("warning", "Please fill in all required fields");
       setLoading(false);
@@ -94,7 +93,7 @@ export default function LoginSignup({ onLoginSuccess }) {
         email,
         name,
         role,
-        userType: role, // backwards compatibility with older UI state
+        userType: role,
         token: token ?? null
       };
 
@@ -116,14 +115,13 @@ export default function LoginSignup({ onLoginSuccess }) {
   return (
     <div className="auth-container">
       <div className="auth-card">
-        {/* Form Section - Full Width */}
+
         <div className="auth-form-container">
           <h1 className="auth-title">Get Started Now</h1>
           <p className="auth-subtitle">
             It's free to join and gain full access to thousands of exciting {userType === "recruiter" ? "hiring" : "job"} opportunities.
           </p>
 
-          {/* User Type Selection */}
           <div className="user-type-selection">
             <label className={`user-type-option ${userType === "recruiter" ? "active" : ""}`}>
               <input
@@ -197,8 +195,8 @@ export default function LoginSignup({ onLoginSuccess }) {
                   />
                   <span>
                     I agree to the website's{" "}
-                    <a 
-                      href="#" 
+                    <a
+                      href="#"
                       className="auth-link"
                       onClick={(e) => e.preventDefault()}
                     >
@@ -234,12 +232,12 @@ export default function LoginSignup({ onLoginSuccess }) {
             {isLogin ? (
               <p>
                 Don't have an account?{" "}
-                <a 
-                  href="#" 
-                  onClick={(e) => { 
-                    e.preventDefault(); 
-                    handleModeSwitch(false); 
-                  }} 
+                <a
+                  href="#"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleModeSwitch(false);
+                  }}
                   className="auth-link"
                 >
                   Sign up here
@@ -248,12 +246,12 @@ export default function LoginSignup({ onLoginSuccess }) {
             ) : (
               <p>
                 Already have an account?{" "}
-                <a 
-                  href="#" 
-                  onClick={(e) => { 
-                    e.preventDefault(); 
-                    handleModeSwitch(true); 
-                  }} 
+                <a
+                  href="#"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleModeSwitch(true);
+                  }}
                   className="auth-link"
                 >
                   Sign in here

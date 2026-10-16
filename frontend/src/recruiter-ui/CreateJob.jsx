@@ -71,7 +71,7 @@ export default function CreateJob({ onClose, onCreated, draftJobId = null, initi
     if (!initialDraft) return;
     const fd = initialDraft?.formData || initialDraft;
     if (fd && typeof fd === "object") {
-      // Convert ISO dates to datetime-local format for inputs
+
       const converted = {
         ...fd,
         shortDescription: fd.shortDescription ?? fd.short_description ?? "",
@@ -237,7 +237,7 @@ export default function CreateJob({ onClose, onCreated, draftJobId = null, initi
 
   // Validates and submits the current form action.
   const handleSubmit = async () => {
-    // Validation
+
     if (!hasRequiredActiveJobFields(formData)) {
       setError("Please fill in all required fields");
       return;
@@ -263,12 +263,12 @@ export default function CreateJob({ onClose, onCreated, draftJobId = null, initi
         : await jobAPI.create(jobData);
 
       if (response?.success || response?.job?.id || response?.id) {
-        // After successful creation, redirect recruiter back to Jobs page.
+
         if (onCreated) {
           onCreated(response?.job || response);
           return;
         }
-        // Reset form
+
         setFormData(toCreateJobResetData());
       }
     } catch (err) {
@@ -297,7 +297,7 @@ export default function CreateJob({ onClose, onCreated, draftJobId = null, initi
 
       const response = isEditingDraft ? await jobAPI.update(draftJobId, jobData) : await jobAPI.create(jobData);
       if (response?.success || response?.job?.id || response?.id) {
-        // Redirect immediately (avoid blocking `alert()` which pauses navigation).
+
         onCreated?.(response?.job || response, { to: "drafts" });
         return;
       }
@@ -316,11 +316,11 @@ export default function CreateJob({ onClose, onCreated, draftJobId = null, initi
 
   return (
     <div className="job-page">
-      {/* Back Button */}
+
       <BackButton className="job-back-btn" onClick={onClose} />
-      
+
       <div className="job-card">
-        {/* Header */}
+
         <div className="form-header">
           <h2>
             Create New Job Posting
@@ -535,7 +535,7 @@ export default function CreateJob({ onClose, onCreated, draftJobId = null, initi
 
           <div className="form-group required-skills-field">
             <label>Required Skills <span className="optional">(Optional)</span></label>
-            
+
             <div className="skills-field">
               <div className="skills-combobox">
                 <div className="skills-dropdown-wrapper">
@@ -606,14 +606,12 @@ export default function CreateJob({ onClose, onCreated, draftJobId = null, initi
           </div>
         </div>
 
-        {/* Error Message */}
         {error && (
           <div className="form-error-message">
             {error}
           </div>
         )}
 
-        {/* Navigation Buttons */}
         <div className="form-actions">
           <button type="button" className="btn-cancel" onClick={onClose} disabled={isBusy}>
             Cancel
@@ -628,9 +626,9 @@ export default function CreateJob({ onClose, onCreated, draftJobId = null, initi
             >
               {isSavingDraft ? "Saving..." : "Save Draft"}
             </button>
-            <button 
-              type="button" 
-              className="btn-submit" 
+            <button
+              type="button"
+              className="btn-submit"
               onClick={handleSubmit}
               disabled={isBusy}
             >

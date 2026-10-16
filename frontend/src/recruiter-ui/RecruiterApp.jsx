@@ -44,7 +44,7 @@ export default function RecruiterApp({ onLogout }) {
   const [jobsInitialFilter, setJobsInitialFilter] = useState("all");
   const [jobListingsTitle, setJobListingsTitle] = useState("All Jobs (...)");
   const [candidatesInitialStatus, setCandidatesInitialStatus] = useState("all");
-  const [draftEditing, setDraftEditing] = useState(null); // { jobId, initialDraft }
+  const [draftEditing, setDraftEditing] = useState(null);
 
   const displayName = user?.name || "Recruiter";
   const displayRole = (user?.role || user?.userType || "recruiter").replace(/(^|\s)\S/g, (m) => m.toUpperCase());
@@ -86,7 +86,7 @@ export default function RecruiterApp({ onLogout }) {
   return (
     <div className="viewport">
       <div className="app-shell">
-        {/* Left Sidebar */}
+
         <div className="sidebar">
           <div className="logo-container">
             <div className="logo-icon">
@@ -141,9 +141,8 @@ export default function RecruiterApp({ onLogout }) {
           </div>
         </div>
 
-        {/* Main Content Area */}
         <div className="main">
-          {/* Top Header */}
+
           <div className="topbar">
             <h1 className="page-title">
               {activeView === "dashboard" && "Dashboard"}
@@ -170,7 +169,6 @@ export default function RecruiterApp({ onLogout }) {
             </div>
           </div>
 
-          {/* Content Grid */}
           <div className="content-grid">
             <Routes>
               <Route index element={<Dashboard onNavigate={handleNavigate} />} />
@@ -206,7 +204,6 @@ export default function RecruiterApp({ onLogout }) {
         </div>
       </div>
 
-      {/* Fullscreen Create Job Modal */}
       {activeView === "create-job" && (
         <div className="create-job-modal-overlay">
           <CreateJob

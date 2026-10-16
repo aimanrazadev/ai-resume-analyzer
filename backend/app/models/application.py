@@ -3,8 +3,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from ..database import Base
-from ..modules.applications.status import DEFAULT_APPLICATION_STATUS
-
+from ..modules.applicationstatus import DEFAULT_APPLICATION_STATUS
 
 class Application(Base):
     __tablename__ = "applications"
@@ -19,12 +18,12 @@ class Application(Base):
     candidate_id = Column(Integer, ForeignKey("candidates.id"))
     resume_id = Column(Integer, ForeignKey("resumes.id"))
     ai_explanation = Column(Text)
-    # Canonical backend scoring record.
+
     semantic_score = Column(Float, nullable=True)
     skills_score = Column(Float, nullable=True)
     experience_score = Column(Float, nullable=True)
     ai_score = Column(Float, nullable=True)
-    final_score = Column(Integer, nullable=True)  # 0-100
+    final_score = Column(Integer, nullable=True)
     score_breakdown_json = Column(Text, nullable=True)
     matched_skills_json = Column(Text, nullable=True)
     missing_skills_json = Column(Text, nullable=True)

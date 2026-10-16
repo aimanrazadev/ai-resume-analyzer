@@ -36,7 +36,7 @@ from ..services.job_service import (
     update_job_record,
 )
 from ..services.resume_scan_service import run_scan_task
-from ..modules.resumes.storage import (
+from ..modules.resumestorage import (
     build_resume_storage_path,
     save_upload_file,
     validate_resume_upload,
@@ -54,11 +54,10 @@ ALLOWED_RESUME_CONTENT_TYPES = {
     "application/msword",
     "application/octet-stream",
 }
-MAX_RESUME_BYTES = 5 * 1024 * 1024  # 5MB
-
+MAX_RESUME_BYTES = 5 * 1024 * 1024
 
 class JobCreate(BaseModel):
-    # For drafts, fields may be partial. For active jobs, validated at runtime below.
+
     title: str | None = Field(default=None, min_length=2, max_length=150)
     short_description: str | None = Field(default=None, max_length=255)
     description: str | None = Field(default=None, min_length=10)
@@ -78,14 +77,13 @@ class JobCreate(BaseModel):
     non_negotiables: list[str] | None = None
     required_skills: list[str] | None = None
     additional_preferences: str | None = Field(default=None, max_length=2000)
-    start_date: str | None = None  # ISO datetime string
+    start_date: str | None = None
     duration: str | None = Field(default=None, max_length=100)
-    apply_by: str | None = None  # ISO datetime string
+    apply_by: str | None = None
     job_link: str | None = Field(default=None, max_length=255)
-    status: str | None = Field(default="active")  # active/draft/closed
+    status: str | None = Field(default="active")
     draft_data: dict | None = None
     draft_step: int | None = Field(default=1, ge=1, le=3)
-
 
 class JobUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=2, max_length=150)
@@ -107,22 +105,19 @@ class JobUpdate(BaseModel):
     non_negotiables: list[str] | None = None
     required_skills: list[str] | None = None
     additional_preferences: str | None = Field(default=None, max_length=2000)
-    start_date: str | None = None  # ISO datetime string
+    start_date: str | None = None
     duration: str | None = Field(default=None, max_length=100)
-    apply_by: str | None = None  # ISO datetime string
+    apply_by: str | None = None
     job_link: str | None = Field(default=None, max_length=255)
-    status: str | None = Field(default=None)  # active/draft/closed
+    status: str | None = Field(default=None)
     draft_data: dict | None = None
     draft_step: int | None = Field(default=None, ge=1, le=3)
-
 
 class ApplicationStatusUpdate(BaseModel):
     status: str = Field(..., min_length=1, max_length=50)
 
-
 class ApplyFromScanRequest(BaseModel):
     task_id: str = Field(..., min_length=8, max_length=120)
-
 
 # Creates a recruiter-owned job from the validated request payload.
 @router.post("", status_code=201)
@@ -136,7 +131,6 @@ def create_job(
     background_tasks.add_task(create_job_embedding_background, int(job.id))
     return {"success": True, "job": job_to_public(job)}
 
-
 # Returns jobs visible to the authenticated user and supplied filters.
 @router.get("")
 def list_jobs(
@@ -147,7 +141,6 @@ def list_jobs(
 ):
     items = [job_to_public(job) for job in list_job_records(db, mine=mine, status=status, user=user)]
     return {"success": True, "jobs": items}
-
 
 # Returns one job when it is visible to the authenticated user.
 @router.get("/{job_id:int}")
@@ -160,7 +153,6 @@ def get_job(
     include_draft = user.get("role") == "recruiter" and job.status == "draft"
     return {"success": True, "job": job_to_public(job, include_draft=include_draft)}
 
-
 # Updates a recruiter-owned job and its configured requirements.
 @router.patch("/{job_id:int}")
 def update_job(
@@ -172,7 +164,6 @@ def update_job(
     job = update_job_record(db, job_id=job_id, payload=payload, user_id=int(user.get("sub")))
     return {"success": True, "job": job_to_public(job)}
 
-
 # Soft-deletes a recruiter-owned job.
 @router.delete("/{job_id:int}", status_code=200)
 def delete_job(
@@ -181,6 +172,7 @@ def delete_job(
     user=Depends(recruiter_only),
 ):
     return {"success": True, "deleted_job_id": soft_delete_job(db, job_id=job_id, user_id=int(user.get("sub")))}
+
 # Scan-only (no application saved):.
 @router.post("/{job_id:int}/scan_resume_async")
 async def scan_resume_async(
@@ -190,11 +182,7 @@ async def scan_resume_async(
     db: Session = Depends(get_db),
     user=Depends(candidate_only),
 ):
-    """
-    Scan-only (no application saved):
-      - Returns a task_id immediately
-      - Client polls /jobs/apply_status/{task_id} for percent + scan result
-    """
+
     job = db.query(Job).filter(Job.id == job_id).first()
     if not job or (job.status or "active") != "active":
         raise HTTPException(status_code=404, detail="Job not found")
@@ -233,7 +221,6 @@ async def scan_resume_async(
 
     return {"success": True, "task_id": task_id}
 
-
 # Save the exact completed scan result as the candidate's application.
 @router.post("/{job_id:int}/apply_from_scan")
 async def apply_from_scan(
@@ -242,10 +229,7 @@ async def apply_from_scan(
     db: Session = Depends(get_db),
     user=Depends(candidate_only),
 ):
-    """
-    Save the exact completed scan result as the candidate's application.
-    This keeps scan, score, AI insights, and application details in one flow.
-    """
+
     result = create_application_from_completed_scan(
         db,
         job_id=int(job_id),
@@ -263,17 +247,15 @@ async def apply_from_scan(
         breakdown=result.get("breakdown") or {},
     )
 
-
 # Returns the authenticated candidate's applications.
 @router.get("/applied")
 def list_applied_jobs(
     db: Session = Depends(get_db),
     user=Depends(candidate_only),
-):  
+):
     candidate = find_or_create_candidate(db, user_id=int(user.get("sub")))
     apps = list_candidate_applications(db, candidate_id=int(candidate.id))
     return {"success": True, "applications": applied_jobs_payload(apps)}
-
 
 # Returns the candidate's existing application for one job.
 @router.get("/{job_id:int}/my_application")
@@ -295,11 +277,7 @@ def application_details(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
-    """
-    Shared view for both candidate and recruiter:
-    - Candidate: must own the application
-    - Recruiter: must own the job tied to the application
-    """
+
     a = db.query(Application).filter(Application.id == int(application_id)).first()
     if not a:
         raise HTTPException(status_code=404, detail="Application not found")
@@ -319,7 +297,6 @@ def application_details(
 
     raise HTTPException(status_code=403, detail="Forbidden")
 
-
 # Stream the resume file for an application (shared candidate+recruiter auth).
 @router.get("/applications/{application_id}/resume")
 def download_application_resume(
@@ -327,9 +304,7 @@ def download_application_resume(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
-    """
-    Stream the resume file for an application (shared candidate+recruiter auth).
-    """
+
     a = db.query(Application).filter(Application.id == int(application_id)).first()
     if not a or not a.resume_id:
         raise HTTPException(status_code=404, detail="Resume not found")
@@ -365,10 +340,10 @@ def download_application_resume(
         abs_path,
         media_type=resume.content_type or "application/octet-stream",
         filename=resume.original_filename,
+
     )
 
-
-# Persists an authorized recruiter application-status change.
+# Updates a recruiter's application status after validating ownership.
 @router.patch("/applications/{application_id}/status")
 def update_application_status(
     application_id: int,
@@ -385,10 +360,10 @@ def update_application_status(
     return {
         "success": True,
         "application": application_status_payload(application),
+
     }
 
-
-# Deletes an application when the current user is authorized.
+# Deletes an authorized application and its stored resume file.
 @router.delete("/applications/{application_id}")
 def delete_application(
     application_id: int,
@@ -396,10 +371,10 @@ def delete_application(
     user=Depends(get_current_user),
 ):
     job_id = delete_application_for_user(db, application_id=application_id, user=user, upload_dir=UPLOAD_DIR)
+
     return {"success": True, "deleted_application_id": int(application_id), "job_id": int(job_id)}
 
-
-# Returns public progress for a candidate-owned analysis task.
+# Returns progress for the authenticated candidate's analysis task.
 @router.get("/apply_status/{task_id}")
 def apply_status(
     task_id: str,
@@ -409,5 +384,4 @@ def apply_status(
     if not t or int(t.get("user_id") or 0) != int(user.get("sub")):
         raise HTTPException(status_code=404, detail="Task not found")
     return {"success": True, "task": public_view(t)}
-
 

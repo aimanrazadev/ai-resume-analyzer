@@ -5,37 +5,33 @@ import re
 from typing import Any
 from fastapi import HTTPException
 
-
 # Validate email format.
 def validate_email(email: str) -> str:
-    """Validate email format."""
+
     if not email or not isinstance(email, str):
         raise HTTPException(status_code=400, detail="Email is required")
-    
+
     email = email.strip().lower()
     if len(email) > 255:
         raise HTTPException(status_code=400, detail="Email too long (max 255 characters)")
-    
-    # Basic email regex
+
     pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
     if not re.match(pattern, email):
         raise HTTPException(status_code=400, detail="Invalid email format")
-    
-    return email
 
+    return email
 
 # Validate password strength.
 def validate_password(password: str) -> None:
-    """Validate password strength."""
+
     if not password or not isinstance(password, str):
         raise HTTPException(status_code=400, detail="Password is required")
-    
+
     if len(password) < 6:
         raise HTTPException(status_code=400, detail="Password must be at least 6 characters")
-    
+
     if len(password) > 128:
         raise HTTPException(status_code=400, detail="Password too long (max 128 characters)")
-
 
 # Validate a string field with common rules.
 def validate_string_field(
@@ -46,37 +42,36 @@ def validate_string_field(
     required: bool = True,
     pattern: str | None = None,
 ) -> str | None:
-    """Validate a string field with common rules."""
+
     if value is None:
         if required:
             raise HTTPException(status_code=400, detail=f"{field_name} is required")
         return None
-    
+
     if not isinstance(value, str):
         raise HTTPException(status_code=400, detail=f"{field_name} must be a string")
-    
+
     value = value.strip()
-    
+
     if required and not value:
         raise HTTPException(status_code=400, detail=f"{field_name} cannot be empty")
-    
+
     if len(value) < min_length:
         raise HTTPException(
             status_code=400,
             detail=f"{field_name} must be at least {min_length} characters"
         )
-    
+
     if len(value) > max_length:
         raise HTTPException(
             status_code=400,
             detail=f"{field_name} must not exceed {max_length} characters"
         )
-    
+
     if pattern and not re.match(pattern, value):
         raise HTTPException(status_code=400, detail=f"{field_name} format is invalid")
-    
-    return value
 
+    return value
 
 # Validate an integer field.
 def validate_integer_field(
@@ -86,64 +81,62 @@ def validate_integer_field(
     max_value: int | None = None,
     required: bool = True,
 ) -> int | None:
-    """Validate an integer field."""
+
     if value is None:
         if required:
             raise HTTPException(status_code=400, detail=f"{field_name} is required")
         return None
-    
+
     if not isinstance(value, int):
         try:
             value = int(value)
         except (ValueError, TypeError):
             raise HTTPException(status_code=400, detail=f"{field_name} must be a valid integer")
-    
+
     if min_value is not None and value < min_value:
         raise HTTPException(
             status_code=400,
             detail=f"{field_name} must be at least {min_value}"
         )
-    
+
     if max_value is not None and value > max_value:
         raise HTTPException(
             status_code=400,
             detail=f"{field_name} must not exceed {max_value}"
         )
-    
-    return value
 
+    return value
 
 # Validate user role.
 def validate_role(role: str) -> str:
-    """Validate user role."""
+
     if not role or not isinstance(role, str):
         raise HTTPException(status_code=400, detail="Role is required")
-    
+
     role = role.strip().lower()
     valid_roles = {"admin", "recruiter", "candidate"}
-    
+
     if role not in valid_roles:
         raise HTTPException(
             status_code=400,
             detail=f"Invalid role. Must be one of: {', '.join(valid_roles)}"
         )
-    
-    return role
 
+    return role
 
 # Validate job status.
 def validate_job_status(status: str | None) -> str:
-    """Validate job status."""
+
     if not status:
         return "active"
-    
+
     status = status.strip().lower()
     valid_statuses = {"active", "draft", "closed", "deleted"}
-    
+
     if status not in valid_statuses:
         raise HTTPException(
             status_code=400,
             detail=f"Invalid status. Must be one of: {', '.join(valid_statuses)}"
         )
-    
+
     return status

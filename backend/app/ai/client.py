@@ -7,21 +7,17 @@ from typing import Any
 
 import httpx
 
-
 logger = logging.getLogger(__name__)
 
 _MODEL_CACHE: dict[tuple[str, str], str] = {}
-
 
 class AIClientError(RuntimeError):
     """Base error for AI client failures."""
     pass
 
-
 class AIClientTimeout(AIClientError):
     """Raised when the AI request exceeds the configured timeout window."""
     pass
-
 
 class AIClientHTTPError(AIClientError):
     """
@@ -30,11 +26,11 @@ class AIClientHTTPError(AIClientError):
     Attributes:
         status_code: HTTP status code returned by the provider.
     """
+
     # Initializes the provider error with its HTTP status and safe message.
     def __init__(self, *, status_code: int, message: str):
         super().__init__(message)
         self.status_code = status_code
-
 
 @dataclass(frozen=True)
 class GeminiMeta:
@@ -43,24 +39,13 @@ class GeminiMeta:
     status_code: int | None
     retries: int
 
-
 # Truncate log-safe text without raising on empty inputs.
 def _safe_truncate(s: str, n: int = 800) -> str:
-    """
-    Truncate log-safe text without raising on empty inputs.
 
-    Args:
-        s: Raw text to truncate.
-        n: Maximum length to keep before adding an ellipsis.
-
-    Returns:
-        The original text when already short enough, otherwise a truncated copy.
-    """
     s = s or ""
     if len(s) <= n:
         return s
     return s[:n] + "..."
-
 
 # List available Gemini models for the configured API key and version.
 async def _list_models(
@@ -70,24 +55,7 @@ async def _list_models(
     api_version: str,
     timeout_s: float,
 ) -> list[dict[str, Any]]:
-    """
-    List available Gemini models for the configured API key and version.
 
-    Args:
-        api_key: Gemini API key.
-        base_url: Base Gemini API URL.
-        api_version: API version segment.
-        timeout_s: Request timeout in seconds.
-
-    Returns:
-        A list of model dictionaries returned by the provider.
-
-    Side Effects:
-        Performs an outbound HTTP request to the Gemini API.
-
-    Error Handling:
-        Raises AIClientHTTPError when the provider responds with an error.
-    """
     base = (base_url or "").rstrip("/")
     api_v = (api_version or "v1").strip().lstrip("/")
     url = f"{base}/{api_v}/models"
@@ -99,31 +67,14 @@ async def _list_models(
     data = r.json() or {}
     return list(data.get("models") or [])
 
-
 # Prefer a 'flash' model that supports generateContent. Fallback to the first model.
 def _pick_best_model(models: list[dict[str, Any]]) -> str | None:
-    """
-    Prefer a 'flash' model that supports generateContent. Fallback to the first model
-    that supports generateContent.
 
-    Args:
-        models: Raw model descriptors from the Gemini model listing endpoint.
-
-    Returns:
-        The preferred model name, or None when no compatible model is found.
-
-    Side Effects:
-        None.
-
-    Error Handling:
-        Uses defensive checks and returns None instead of raising when the model
-        list is unusable.
-    """
     # Checks whether a discovered Gemini model supports content generation.
     def supports_generate(m: dict[str, Any]) -> bool:
         methods = m.get("supportedGenerationMethods") or m.get("supported_generation_methods") or []
         return any(str(x).lower().endswith("generatecontent") or str(x) == "generateContent" for x in methods) or (
-            # Some responses omit methods; assume generateContent is supported.
+
             not methods
         )
 
@@ -131,8 +82,6 @@ def _pick_best_model(models: list[dict[str, Any]]) -> str | None:
     if not candidates:
         return None
 
-    # Prefer lighter generally available text models. Some listed preview/pro
-    # models can still reject generation for an API key even when listModels
     # returns them, so keep those below concrete 2.0/lite options.
     def score(m: dict[str, Any]) -> tuple[int, int, int, int]:
         name = str(m.get("name") or "").lower()
@@ -145,7 +94,6 @@ def _pick_best_model(models: list[dict[str, Any]]) -> str | None:
     best = sorted(candidates, key=score, reverse=True)[0]
     name = best.get("name")
     return str(name) if name else None
-
 
 # Call Gemini's `generateContent` endpoint and return the model text plus metadata.
 async def gemini_generate_content(
@@ -162,35 +110,7 @@ async def gemini_generate_content(
     max_retries: int = 2,
     log_payloads: bool = False,
 ) -> tuple[str, GeminiMeta]:
-    """
-    Call Gemini's `generateContent` endpoint and return the model text plus metadata.
 
-    Args:
-        api_key: Gemini API key.
-        base_url: Base Gemini API URL.
-        api_version: API version segment.
-        model: Preferred model name.
-        user_text: User prompt text.
-        system_text: Optional system instruction text to inline into the prompt.
-        response_mime_type: Requested response MIME type hint.
-        temperature: Sampling temperature.
-        timeout_s: Per-request timeout.
-        max_retries: Number of retry attempts for transient failures.
-        log_payloads: Whether to log request payloads for debugging.
-
-    Returns:
-        A tuple containing:
-        - model text response
-        - GeminiMeta with latency, status, and retry count
-
-    Side Effects:
-        Performs outbound HTTP requests and logs request/response metadata.
-
-    Error Handling:
-        Raises AIClientError subclasses for missing config, timeouts, HTTP
-        failures, and unrecoverable network errors. Retries transient failures
-        before raising.
-    """
     if not api_key:
         raise AIClientError("Missing GEMINI_API_KEY")
     if not model:
@@ -199,25 +119,13 @@ async def gemini_generate_content(
     base = (base_url or "").rstrip("/")
     model_path = model.strip()
     if model_path.startswith("models/"):
+
         model_path = model_path[len("models/") :]
     url = f"{base}/{api_v}/models/{model_path}:generateContent"
 
-    # Build a provider-compatible Gemini request body.
+    # Builds a provider-compatible Gemini request payload.
     def _build_body() -> dict[str, Any]:
-        """
-        Build a provider-compatible Gemini request body.
 
-        Returns:
-            A request payload compatible with conservative Generative Language
-            API deployments.
-
-        Side Effects:
-            None.
-
-        Error Handling:
-            Uses prompt inlining instead of optional fields that are known to be
-            rejected by some deployments.
-        """
         effective_user = user_text or ""
         if system_text:
             effective_user = f"{system_text.strip()}\n\n{effective_user}"
@@ -256,7 +164,7 @@ async def gemini_generate_content(
                 last_status = r.status_code
 
                 if r.status_code >= 400:
-                    # Model not found: try discover an available model for this key/version and retry once.
+
                     if r.status_code == 404:
                         msg = (r.text or "")
                         if "not found" in msg.lower() or "not supported" in msg.lower():
@@ -273,7 +181,7 @@ async def gemini_generate_content(
                                     if discovered:
                                         _MODEL_CACHE[cache_key] = discovered
                                 if discovered:
-                                    # discovered may be "models/xxx"
+
                                     d = discovered
                                     if d.startswith("models/"):
                                         d = d[len("models/") :]
@@ -312,7 +220,6 @@ async def gemini_generate_content(
                             except Exception as e:
                                 logger.warning("Gemini model discovery failed: %s", type(e).__name__)
 
-                    # Retry only on transient server errors / rate limits.
                     if r.status_code in {408, 429, 500, 502, 503, 504} and attempt < max_retries:
                         backoff = 0.5 * (2**attempt)
                         logger.warning("Gemini HTTP %s; retrying in %.1fs", r.status_code, backoff)
@@ -321,8 +228,7 @@ async def gemini_generate_content(
                     raise AIClientHTTPError(status_code=r.status_code, message=_safe_truncate(r.text, 1000))
 
                 data = r.json()
-                # Typical shape:
-                # { candidates: [ { content: { parts: [ { text: "..." } ] } } ], ... }
+
                 text = (
                     (data.get("candidates") or [{}])[0]
                     .get("content", {})
@@ -364,6 +270,5 @@ async def gemini_generate_content(
                 continue
             raise AIClientError(f"Gemini request failed: {type(e).__name__}") from e
 
-    # Should be unreachable
     meta = GeminiMeta(model=model, latency_ms=int((time.perf_counter() - start) * 1000), status_code=last_status, retries=max_retries)
     return "", meta

@@ -18,7 +18,7 @@ export default function JobSearch() {
   const [appliedByJobId, setAppliedByJobId] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  // Filter states
+
   const [filterLocation, setFilterLocation] = useState("All Locations");
   const [filterJobTypes, setFilterJobTypes] = useState({
     fullTime: false,
@@ -100,7 +100,7 @@ export default function JobSearch() {
 
   return (
     <PageTransition className="job-search-container">
-      {/* Top Header (spans filters + results) */}
+
       <div className="job-search-topbar">
         <h2 className="job-search-topbar-title">
           Found {total} Jobs for you
@@ -113,13 +113,12 @@ export default function JobSearch() {
         </div>
       </div>
 
-      {/* Filters Sidebar */}
       <div className="job-filters">
         <h3>Filters</h3>
-        
+
         <div className="filter-section">
           <label>Location</label>
-          <select 
+          <select
             className="filter-select"
             value={filterLocation}
             onChange={(e) => setFilterLocation(e.target.value)}
@@ -135,42 +134,41 @@ export default function JobSearch() {
           <label>Job Type</label>
           <div className="filter-checkboxes">
             <label>
-              <input 
-                type="checkbox" 
+              <input
+                type="checkbox"
                 checked={filterJobTypes.fullTime}
                 onChange={(e) => setFilterJobTypes((p) => ({ ...p, fullTime: e.target.checked }))}
-              /> 
+              />
               Full Time
             </label>
             <label>
-              <input 
-                type="checkbox" 
+              <input
+                type="checkbox"
                 checked={filterJobTypes.partTime}
                 onChange={(e) => setFilterJobTypes((p) => ({ ...p, partTime: e.target.checked }))}
-              /> 
+              />
               Part Time
             </label>
             <label>
-              <input 
-                type="checkbox" 
+              <input
+                type="checkbox"
                 checked={filterJobTypes.contract}
                 onChange={(e) => setFilterJobTypes((p) => ({ ...p, contract: e.target.checked }))}
-              /> 
+              />
               Contract
             </label>
             <label>
-              <input 
-                type="checkbox" 
+              <input
+                type="checkbox"
                 checked={filterJobTypes.internship}
                 onChange={(e) => setFilterJobTypes((p) => ({ ...p, internship: e.target.checked }))}
-              /> 
+              />
               Internship
             </label>
           </div>
         </div>
       </div>
 
-      {/* Job Listings */}
       <div className="job-listings">
         <div className="jobs-list">
           {loading ? (

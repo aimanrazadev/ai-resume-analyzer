@@ -1,6 +1,5 @@
 from pydantic import BaseModel, Field
 
-
 class AIResumeInsight(BaseModel):
     candidate_summary: str = ""
     strengths: list[str] = Field(default_factory=list)

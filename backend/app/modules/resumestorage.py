@@ -4,8 +4,7 @@ from uuid import uuid4
 
 from fastapi import HTTPException, UploadFile
 
-
-# Validates resume upload.
+# Validates the uploaded resume filename, extension, and content type.
 def validate_resume_upload(
     file: UploadFile | None,
     *,
@@ -25,8 +24,7 @@ def validate_resume_upload(
 
     return original_filename, ext
 
-
-# Builds resume storage path.
+# Builds the deterministic storage path for a resume upload.
 def build_resume_storage_path(
     *,
     upload_dir: str,
@@ -39,8 +37,7 @@ def build_resume_storage_path(
     base_dir = Path(upload_dir) / bucket / str(job_id) / str(candidate_id)
     return base_dir / stored_filename, stored_filename
 
-
-# Deletes an uploaded file when its path exists.
+# Removes a stored file when it exists and ignores cleanup failures.
 def safe_unlink(path: Path | str | None) -> None:
     if not path:
         return
@@ -51,8 +48,7 @@ def safe_unlink(path: Path | str | None) -> None:
     except Exception:
         pass
 
-
-# Saves upload file.
+# Streams an uploaded resume to disk while enforcing the configured size limit.
 async def save_upload_file(file: UploadFile, dest: Path, *, max_bytes: int) -> int:
     dest.parent.mkdir(parents=True, exist_ok=True)
     size = 0
@@ -79,8 +75,7 @@ async def save_upload_file(file: UploadFile, dest: Path, *, max_bytes: int) -> i
             pass
     return size
 
-
-# Copies scan to application storage.
+# Copies a completed scan into the permanent application resume location.
 def copy_scan_to_application_storage(
     *,
     scan_file: Path,

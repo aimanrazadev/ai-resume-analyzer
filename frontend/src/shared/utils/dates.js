@@ -1,3 +1,4 @@
+
 // Converts a date-like value to a sortable timestamp.
 export function toTimestamp(value) {
   if (!value) return 0;

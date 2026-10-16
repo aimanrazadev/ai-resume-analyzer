@@ -2,7 +2,6 @@ from fastapi import APIRouter
 
 from . import job_handlers
 
-
 router = APIRouter(prefix="/jobs", tags=["Jobs"])
 
 router.add_api_route("", job_handlers.create_job, methods=["POST"], status_code=201)

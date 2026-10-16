@@ -4,7 +4,6 @@ from sqlalchemy.sql import func
 
 from ..database import Base
 
-
 class Candidate(Base):
     __tablename__ = "candidates"
 

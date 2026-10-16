@@ -3,17 +3,16 @@ from sqlalchemy.sql import func
 
 from ..database import Base
 
-
 class Embedding(Base):
     __tablename__ = "embeddings"
 
     id = Column(Integer, primary_key=True, index=True)
-    entity_type = Column(String(20), nullable=False)  # job | resume
+    entity_type = Column(String(20), nullable=False)
     entity_id = Column(Integer, nullable=False)
     model = Column(String(120), nullable=False)
     dim = Column(Integer, nullable=False, default=0)
     text_hash = Column(String(64), nullable=False)
-    vector_json = Column(Text, nullable=False)  # JSON array of floats
+    vector_json = Column(Text, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 

@@ -24,7 +24,6 @@ _AI_EXPLANATION_FALLBACK_MESSAGE = "AI explanation could not be generated. The m
 _TRANSIENT_AI_STATUS_CODES = {408, 429, 500, 502, 503, 504}
 _MODEL_UNAVAILABLE_STATUS_CODES = {404}
 
-
 # Returns configured Gemini models in preferred fallback order.
 def _model_candidates() -> list[str]:
     seen: set[str] = set()
@@ -36,7 +35,6 @@ def _model_candidates() -> list[str]:
         seen.add(model)
         candidates.append(model)
     return candidates
-
 
 # Builds deterministic AI-analysis output when Gemini is unavailable.
 def _fallback(*, matched_skills: list[str], missing_skills: list[str], error: str) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -60,7 +58,6 @@ def _fallback(*, matched_skills: list[str], missing_skills: list[str], error: st
         "model": GEMINI_MODEL,
     }
 
-
 # Generate validated human-readable insights without asking AI for a numeric score.
 async def analyze_resume_for_job(
     *,
@@ -72,7 +69,7 @@ async def analyze_resume_for_job(
     matched_skills: list[str],
     missing_skills: list[str],
 ) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Generate validated human-readable insights without asking AI for a numeric score."""
+
     if not GEMINI_API_KEY:
         return _fallback(matched_skills=matched_skills, missing_skills=missing_skills, error="AI provider is not configured.")
 

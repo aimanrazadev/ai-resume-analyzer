@@ -9,9 +9,7 @@ from ..services.application_serializer import job_to_public
 from ..utils.roles import recruiter_only
 from .recruiter import _application_row
 
-
 router = APIRouter(prefix="/jobs", tags=["Jobs"])
-
 
 # Returns a recruiter's candidates ordered by stored final score.
 @router.get("/{job_id:int}/ranked_candidates")

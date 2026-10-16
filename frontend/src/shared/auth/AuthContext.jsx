@@ -12,12 +12,12 @@ export function AuthProvider({ children }) {
     return {
       user,
       role,
-      // Persists a newly authenticated user in context and browser storage.
+
       login(nextUser) {
         saveStoredUser(nextUser);
         setUser(nextUser);
       },
-      // Clears the authenticated user from context and browser storage.
+
       logout() {
         clearStoredUser();
         setUser(null);

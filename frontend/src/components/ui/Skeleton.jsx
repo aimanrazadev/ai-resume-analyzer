@@ -1,3 +1,4 @@
+
 // Renders a reusable rectangular loading placeholder.
 export function SkeletonBlock({ className = "", rounded = true, ...props }) {
   return (

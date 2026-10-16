@@ -3,7 +3,6 @@ from sqlalchemy.sql import func
 
 from ..database import Base
 
-
 class AnalysisTask(Base):
     __tablename__ = "analysis_tasks"
 

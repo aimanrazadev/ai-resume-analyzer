@@ -12,7 +12,6 @@ router = APIRouter(prefix="/auth", tags=["Auth"])
 def signup(payload: SignupRequest, db: Session = Depends(get_db)):
     return signup_user(db, email=payload.email, password=payload.password, role=payload.role, name=payload.name)
 
-
 # Authenticates a user and returns the role-bearing access token.
 @router.post("/login")
 def login(payload: LoginRequest, db: Session = Depends(get_db)):

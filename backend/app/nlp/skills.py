@@ -2,7 +2,6 @@ import json
 import re
 from typing import Any
 
-
 SKILL_ALIASES = {
     "api": "api",
     "apis": "api",
@@ -62,7 +61,6 @@ SKILL_ALIASES = {
     "transformer embeddings": "embeddings",
 }
 
-
 # Normalizes skill.
 def normalize_skill(skill: str | None) -> str:
     value = (skill or "").strip().lower()
@@ -70,13 +68,11 @@ def normalize_skill(skill: str | None) -> str:
     value = re.sub(r"[^a-z0-9+#. ]+", " ", value).strip()
     return re.sub(r"\s{2,}", " ", value)
 
-
 # Maps a skill label or alias to its canonical comparison key.
 def canonical_skill(skill: str | None) -> str:
     normalized = normalize_skill(skill)
     compact = re.sub(r"[^a-z0-9+#.]+", "", normalized)
     return SKILL_ALIASES.get(compact, SKILL_ALIASES.get(normalized, normalized))
-
 
 # Returns all recognized aliases for a canonical skill.
 def skill_aliases(skill: str | None) -> set[str]:
@@ -88,7 +84,6 @@ def skill_aliases(skill: str | None) -> set[str]:
         alias for alias, target in SKILL_ALIASES.items() if target == canonical
     )
     return {alias for alias in aliases if alias}
-
 
 # Checks whether text contains a skill or one of its recognized aliases.
 def contains_skill(text: str | None, skill: str | None) -> bool:
@@ -103,7 +98,6 @@ def contains_skill(text: str | None, skill: str | None) -> bool:
             return True
     return False
 
-
 # Normalizes and deduplicates skill labels while preserving order.
 def deduplicate_skills(skills: list[str] | None) -> list[str]:
     result: list[str] = []
@@ -116,7 +110,6 @@ def deduplicate_skills(skills: list[str] | None) -> list[str]:
         seen.add(key)
         result.append(label)
     return result
-
 
 # Normalizes required skills.
 def normalize_required_skills(raw: str | list[str] | None) -> list[str]:
@@ -131,7 +124,6 @@ def normalize_required_skills(raw: str | list[str] | None) -> list[str]:
     else:
         values = []
     return deduplicate_skills([str(value) for value in values])
-
 
 # Classifies required skills.
 def classify_required_skills(*, text: str, required_skills: list[str] | None) -> dict[str, list[str]]:

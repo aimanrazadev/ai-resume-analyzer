@@ -1,3 +1,4 @@
+
 // Renders candidate identity and contact details.
 export default function CandidateInfo({ candidate }) {
   if (!candidate) return null;

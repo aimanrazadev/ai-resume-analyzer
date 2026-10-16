@@ -16,7 +16,6 @@ from ..text_extraction.resume_extractor import extract_and_clean_resume_text
 from ..nlp.resume_parser import parse_resume_text
 from ..ml.similarity import cosine_similarity
 
-
 # Returns cleaned resume text or raises the appropriate extraction error.
 def validated_extracted_text(extraction: dict) -> str:
     text_value = str(extraction.get("clean_text") or "").strip()
@@ -27,7 +26,6 @@ def validated_extracted_text(extraction: dict) -> str:
         )
     return text_value
 
-
 # Builds storable extraction metadata without duplicating resume text.
 def extraction_metadata(extraction: dict) -> dict:
     return {
@@ -35,7 +33,6 @@ def extraction_metadata(extraction: dict) -> dict:
         for key, value in extraction.items()
         if key not in {"raw_text", "clean_text"}
     }
-
 
 # Executes the complete extraction, parsing, AI, embedding, and scoring scan pipeline.
 async def run_scan_task(

@@ -4,7 +4,6 @@ from sqlalchemy.sql import func
 
 from ..database import Base
 
-
 class Resume(Base):
     __tablename__ = "resumes"
     __table_args__ = (
@@ -12,9 +11,9 @@ class Resume(Base):
     )
 
     id = Column(Integer, primary_key=True, index=True)
-    # Relative path under UPLOAD_DIR (portable across machines)
+
     file_path = Column(String(500), nullable=False)
-    # Metadata (nullable to allow older DB rows created before this feature)
+
     stored_filename = Column(String(255), nullable=True)
     original_filename = Column(String(255), nullable=True)
     content_type = Column(String(120), nullable=True)
@@ -23,11 +22,11 @@ class Resume(Base):
     extracted_text = Column(Text, nullable=True)
     extraction_status = Column(String(32), nullable=False, default="pending")
     extraction_metadata_json = Column(Text, nullable=True)
-    # Module 7: structured data extracted from extracted_text (JSON string)
+
     structured_json = Column(Text, nullable=True)
-    # Schema version for structured_json (allows evolving format)
+
     structured_version = Column(Integer, nullable=False, default=1)
-    # Module 8: AI-generated structured data (kept separate from deterministic structured_json)
+
     ai_structured_json = Column(Text, nullable=True)
     ai_structured_version = Column(Integer, nullable=False, default=1)
     ai_model = Column(String(120), nullable=True)

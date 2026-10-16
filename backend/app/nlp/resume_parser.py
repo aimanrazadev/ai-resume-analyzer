@@ -15,7 +15,6 @@ from typing import Any
 
 from ..schemas.resume_structured import ParsedResumeStructured
 
-
 _HEADING_ALIASES: dict[str, list[str]] = {
     "skills": ["skills", "technical skills", "key skills", "core skills", "skills & tools", "tools", "technologies", "tech stack"],
     "experience": ["experience", "work experience", "professional experience", "employment", "employment history", "work history", "internships"],
@@ -99,10 +98,9 @@ _SKILL_ALIASES = {
 
 _NLP = None
 
-
 # Use spaCy's EntityRuler as the second parser layer.
 def extract_nlp_signals(*, text: str) -> dict[str, list[str] | str]:
-    """Use spaCy's EntityRuler as the second parser layer."""
+
     global _NLP
     try:
         if _NLP is None:
@@ -124,18 +122,16 @@ def extract_nlp_signals(*, text: str) -> dict[str, list[str] | str]:
     except Exception as exc:
         return {"status": "unavailable", "skills": [], "job_titles": [], "error": type(exc).__name__}
 
-
 # Normalize a single extracted line.
 def _normalize_line(s: str) -> str:
-    """Normalize a single extracted line."""
+
     s = s.replace("\r\n", "\n").replace("\r", "\n")
     s = _LINE_CLEAN_RE.sub(" ", s).strip()
     return s
 
-
 # Map a heading line to a canonical section key.
 def _canonical_heading(line: str) -> str | None:
-    """Map a heading line to a canonical section key."""
+
     raw = _normalize_line(line)
     if not raw:
         return None
@@ -150,10 +146,9 @@ def _canonical_heading(line: str) -> str | None:
             return canonical
     return None
 
-
 # Detect section spans by scanning known headings line by line.
 def detect_sections(*, text: str) -> dict[str, dict[str, Any]]:
-    """Detect section spans by scanning known headings line by line."""
+
     lines = (text or "").replace("\r\n", "\n").replace("\r", "\n").split("\n")
     hits: list[tuple[int, str, str]] = []
     for i, line in enumerate(lines):
@@ -175,16 +170,14 @@ def detect_sections(*, text: str) -> dict[str, dict[str, Any]]:
         spans[canon] = {"start": line_idx + 1, "end": end, "heading_line": hline}
     return spans
 
-
 # Slice a line range into a stripped block of text.
 def _slice_text(lines: list[str], start: int, end: int) -> str:
-    """Slice a line range into a stripped block of text."""
-    return "\n".join(lines[start:end]).strip()
 
+    return "\n".join(lines[start:end]).strip()
 
 # Extract text for the main resume sections.
 def extract_section_texts(*, text: str) -> dict[str, str]:
-    """Extract text for the main resume sections."""
+
     lines = (text or "").replace("\r\n", "\n").replace("\r", "\n").split("\n")
     spans = detect_sections(text=text)
     out: dict[str, str] = {}
@@ -193,10 +186,9 @@ def extract_section_texts(*, text: str) -> dict[str, str]:
         out[sec] = _slice_text(lines, meta["start"], meta["end"]) if meta else ""
     return out
 
-
 # Extract raw skill phrases from the skills section or full text.
 def extract_skill_items(*, skills_text: str, full_text: str) -> list[str]:
-    """Extract raw skill phrases from the skills section or full text."""
+
     base = skills_text.strip() or full_text.strip()
     if not base:
         return []
@@ -222,10 +214,9 @@ def extract_skill_items(*, skills_text: str, full_text: str) -> list[str]:
             tokens.extend(words)
     return tokens
 
-
 # Normalize, alias-map, and deduplicate parsed skill items.
 def normalize_skills(*, items: list[str]) -> list[str]:
-    """Normalize, alias-map, and deduplicate parsed skill items."""
+
     out: list[str] = []
     seen: set[str] = set()
     for raw in items:
@@ -259,10 +250,9 @@ def normalize_skills(*, items: list[str]) -> list[str]:
         out.append(norm)
     return out
 
-
 # Split normalized skills into technical and soft skill groups.
 def categorize_skills(*, skills: list[str]) -> tuple[list[str], list[str]]:
-    """Split normalized skills into technical and soft skill groups."""
+
     technical: list[str] = []
     soft: list[str] = []
     for skill in skills:
@@ -273,10 +263,9 @@ def categorize_skills(*, skills: list[str]) -> tuple[list[str], list[str]]:
             technical.append(skill)
     return technical, soft
 
-
 # Split normalized skills into primary and secondary groups.
 def split_primary_secondary(*, skills: list[str], skills_text: str) -> tuple[list[str], list[str]]:
-    """Split normalized skills into primary and secondary groups."""
+
     if not skills:
         return [], []
     if skills_text.strip():
@@ -284,25 +273,22 @@ def split_primary_secondary(*, skills: list[str], skills_text: str) -> tuple[lis
         return skills[:n], skills[n:]
     return [], skills
 
-
 # Clean a raw section line before structuring it.
 def _clean_structured_line(line: str) -> str:
-    """Clean a raw section line before structuring it."""
+
     line = _normalize_line(line)
     line = _BULLET_LINE_RE.sub("", line).strip()
     line = re.sub(r"\s+", " ", line)
     return line
 
-
 # Convert a section block into clean non-empty lines.
 def _chunk_section_lines(*, section_text: str) -> list[str]:
-    """Convert a section block into clean non-empty lines."""
-    return [line for line in (_clean_structured_line(line) for line in section_text.split("\n")) if line]
 
+    return [line for line in (_clean_structured_line(line) for line in section_text.split("\n")) if line]
 
 # Best-effort extraction of job title and company name from one experience line.
 def _extract_job_title_and_company(line: str) -> tuple[str, str]:
-    """Best-effort extraction of job title and company name from one experience line."""
+
     normalized = line.strip()
     if " at " in normalized.lower():
         parts = re.split(r"\bat\b", normalized, maxsplit=1, flags=re.IGNORECASE)
@@ -315,10 +301,9 @@ def _extract_job_title_and_company(line: str) -> tuple[str, str]:
                 return left.strip(" |-,"), right.strip(" |-,")
     return "", ""
 
-
 # Build lightweight structured experience entries from the experience section.
 def extract_experience_items(*, experience_text: str) -> list[dict[str, str]]:
-    """Build lightweight structured experience entries from the experience section."""
+
     lines = _chunk_section_lines(section_text=experience_text)
     items: list[dict[str, str]] = []
     seen: set[str] = set()
@@ -340,10 +325,9 @@ def extract_experience_items(*, experience_text: str) -> list[dict[str, str]]:
         )
     return items[:20]
 
-
 # Build lightweight structured education entries from the education section.
 def extract_education_items(*, education_text: str) -> list[dict[str, str]]:
-    """Build lightweight structured education entries from the education section."""
+
     lines = _chunk_section_lines(section_text=education_text)
     items: list[dict[str, str]] = []
     seen: set[str] = set()
@@ -370,10 +354,9 @@ def extract_education_items(*, education_text: str) -> list[dict[str, str]]:
         )
     return items[:15]
 
-
 # Extract certification rows from certifications text or education fallback text.
 def extract_certification_items(*, certifications_text: str, education_text: str) -> list[dict[str, str]]:
-    """Extract certification rows from certifications text or education fallback text."""
+
     source = certifications_text.strip() or education_text.strip()
     lines = _chunk_section_lines(section_text=source)
     items: list[dict[str, str]] = []
@@ -393,10 +376,9 @@ def extract_certification_items(*, certifications_text: str, education_text: str
         items.append({"summary": line, "issuer": issuer, "date_hint": date_match.group(0) if date_match else ""})
     return items[:15]
 
-
 # Build lightweight structured project entries from the projects section.
 def extract_project_items(*, projects_text: str) -> list[dict[str, str]]:
-    """Build lightweight structured project entries from the projects section."""
+
     lines = _chunk_section_lines(section_text=projects_text)
     items: list[dict[str, str]] = []
     seen: set[str] = set()
@@ -409,10 +391,9 @@ def extract_project_items(*, projects_text: str) -> list[dict[str, str]]:
         items.append({"summary": line, "project_hint": "project" if _PROJECT_HINT_RE.search(line) else ""})
     return items[:20]
 
-
 # Extract and deduplicate achievement or award lines.
 def extract_achievement_items(*, achievements_text: str) -> list[str]:
-    """Extract and deduplicate achievement or award lines."""
+
     items: list[str] = []
     seen: set[str] = set()
     for line in _chunk_section_lines(section_text=achievements_text):
@@ -422,10 +403,9 @@ def extract_achievement_items(*, achievements_text: str) -> list[str]:
             items.append(line)
     return items[:30]
 
-
 # Build lightweight quality metadata for the deterministic parser output.
 def build_parse_quality_meta(*, raw_text: str, sections: dict[str, str], skills: list[str], technical: list[str], soft: list[str]) -> dict[str, Any]:
-    """Build lightweight quality metadata for the deterministic parser output."""
+
     sections_found = [name for name, value in sections.items() if value.strip()]
     missing_sections = [name for name in ("skills", "experience", "projects", "education", "certifications") if not sections.get(name, "").strip()]
     quality_flags: list[str] = []
@@ -452,12 +432,9 @@ def build_parse_quality_meta(*, raw_text: str, sections: dict[str, str], skills:
         "is_low_confidence": bool("missing_raw_text" in quality_flags or "low_skill_coverage" in quality_flags or len(sections_found) < 2),
     }
 
-
 # Parse resume text into validated deterministic structured JSON for storage.
 def parse_resume_text(*, text: str) -> dict[str, Any]:
-    """
-    Parse resume text into validated deterministic structured JSON for storage.
-    """
+
     raw_text = (text or "").strip()
     sections = extract_section_texts(text=raw_text)
 

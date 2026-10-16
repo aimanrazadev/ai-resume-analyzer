@@ -259,6 +259,7 @@ export default function JobDetailModal({ jobId, onClose, onContinueDraft, onAppl
 
   // Polls the backend until the resume analysis task finishes.
   const startPoll = (taskId) => {
+
     // Fetches one analysis-task update and schedules the next check when needed.
     const poll = async () => {
       const statusRes = await jobAPI.applyStatus(taskId);

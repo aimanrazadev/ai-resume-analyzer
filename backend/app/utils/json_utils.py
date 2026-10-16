@@ -1,7 +1,6 @@
 import json
 from typing import Any
 
-
 # Safely decodes JSON and returns the supplied fallback for invalid input.
 def safe_json_loads(
     value: str | None,

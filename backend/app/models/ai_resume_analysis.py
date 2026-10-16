@@ -3,7 +3,6 @@ from sqlalchemy.sql import func
 
 from ..database import Base
 
-
 class AIResumeAnalysis(Base):
     __tablename__ = "ai_resume_analyses"
     __table_args__ = (UniqueConstraint("application_id", name="uq_ai_resume_analysis_application"),)

@@ -1,7 +1,3 @@
-/**
- * Comprehensive tech skills list organized by category
- * Used by profile/job skill inputs.
- */
 
 export const TECH_SKILLS = {
   "Programming Languages": [
@@ -289,13 +285,6 @@ export const TECH_SKILLS = {
   ],
 };
 
-/**
- * Flatten all skills into a single sorted array
- */
 export const ALL_SKILLS = Object.values(TECH_SKILLS)
   .flat()
   .sort((a, b) => a.localeCompare(b));
-
-/**
- * Get all categories as an array
- */

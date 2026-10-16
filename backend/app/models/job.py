@@ -4,7 +4,6 @@ from sqlalchemy.sql import func
 
 from ..database import Base
 
-
 class Job(Base):
     __tablename__ = "jobs"
     __table_args__ = (
@@ -25,24 +24,23 @@ class Job(Base):
     location = Column(String(100), nullable=True)
     job_description = Column(Text, nullable=True)
     additional_preferences = Column(Text, nullable=True)
-    non_negotiables = Column(Text, nullable=True)  # JSON string list
+    non_negotiables = Column(Text, nullable=True)
     opportunity_type = Column(String(20), nullable=True)
     min_experience_years = Column(Integer, nullable=True)
     job_type = Column(String(20), nullable=True)
     job_site = Column(String(20), nullable=True)
     openings = Column(Integer, nullable=True)
-    perks = Column(Text, nullable=True)  # JSON string of perks
-    start_date = Column(DateTime(timezone=True), nullable=True)  # Job start date
-    duration = Column(String(100), nullable=True)  # e.g., "6 months", "1 year", "Permanent"
-    apply_by = Column(DateTime(timezone=True), nullable=True)  # Application deadline
-    required_skills = Column(Text, nullable=True)  # JSON string list of required skills
+    perks = Column(Text, nullable=True)
+    start_date = Column(DateTime(timezone=True), nullable=True)
+    duration = Column(String(100), nullable=True)
+    apply_by = Column(DateTime(timezone=True), nullable=True)
+    required_skills = Column(Text, nullable=True)
     status = Column(String(20), nullable=False, default="active")
-    draft_data = Column(Text, nullable=True)  # JSON string of full CreateJob form state
+    draft_data = Column(Text, nullable=True)
     draft_step = Column(Integer, nullable=False, default=1)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     user = relationship("User", back_populates="jobs")
-    # Deleting a job should also remove dependent applications at ORM level.
-    # (DB-level cascades may vary by engine; API also performs manual cleanup.)
+
     applications = relationship("Application", back_populates="job", cascade="all, delete-orphan")
 

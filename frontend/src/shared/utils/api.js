@@ -1,14 +1,8 @@
-/**
- * API Layer
- *
- * - Auth and jobs use the configured FastAPI backend.
- * - Jobs use the FastAPI backend
- */
 
 import { clearStoredUser, getStoredToken, getStoredUser } from "../auth/storage";
 import { toJobApiPayload } from "../../features/jobs/api/jobPayloadMapper";
 
-const DEFAULT_API_BASE_URL = import.meta.env.DEV ? "http://127.0.0.1:8002" : "";
+const DEFAULT_API_BASE_URL = import.meta.env.DEV ? "http://127.0.0.1:8000" : "";
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL).replace(/\/$/, "");
 
 // Returns the JWT stored for the active browser session.
@@ -18,55 +12,48 @@ function getAuthToken() {
 
 // Converts FastAPI and network error payloads into user-friendly text.
 function normalizeApiErrorMessage(raw, status) {
-  // Handle string error messages
+
   if (typeof raw === "string" && raw.trim()) {
     return raw;
   }
 
-  // Handle backend's standardized error format
   if (raw && typeof raw === "object") {
-    // Check for error field (from our error_handlers)
+
     if (typeof raw.error === "string" && raw.error.trim()) {
       return raw.error;
     }
-    
-    // Check for detail field (FastAPI default)
+
     if (typeof raw.detail === "string" && raw.detail.trim()) {
       return raw.detail;
     }
-    
-    // Check for message field
+
     if (typeof raw.message === "string" && raw.message.trim()) {
       return raw.message;
     }
-    
-    // Check for msg field (validation errors)
+
     if (typeof raw.msg === "string" && raw.msg.trim()) {
       return raw.msg;
     }
   }
 
-  // FastAPI validation errors often come back as a list of objects:
-  // [{ loc: [...], msg: "...", type: "..." }, ...]
   if (Array.isArray(raw) && raw.length > 0) {
     const first = raw.find((x) => x && typeof x === "object" && typeof x.msg === "string");
     if (first?.msg) {
-      // Include field location if available
+
       if (Array.isArray(first.loc) && first.loc.length > 0) {
         const field = first.loc[first.loc.length - 1];
         return `${field}: ${first.msg}`;
       }
       return first.msg;
     }
-    // Try to stringify if we can't parse
+
     try {
       return JSON.stringify(raw);
     } catch {
-      // Fallback to generic message
+      // Keep the generic status message when the payload cannot be serialized.
     }
   }
 
-  // Provide user-friendly messages based on status codes
   const statusMessages = {
     400: "Invalid request. Please check your input.",
     401: "Authentication required. Please log in.",
@@ -103,7 +90,7 @@ async function apiFetch(path, options = {}) {
       signal: controller.signal,
       headers: {
         ...(isFormData ? {} : { "Content-Type": "application/json" }),
-        // Don't attach bearer tokens to auth/bootstrap endpoints; avoids confusing 401 handling.
+
         ...(token && !isAuthEndpoint ? { Authorization: `Bearer ${token}` } : {}),
         ...(fetchOptions.headers || {})
       }
@@ -112,7 +99,7 @@ async function apiFetch(path, options = {}) {
     if (err?.name === "AbortError") {
       throw new Error("Request timed out. Please check your internet connection and try again.");
     }
-    // Network errors
+
     if (err?.message?.includes("fetch")) {
       throw new Error("Unable to connect to server. Please ensure the backend is running.");
     }
@@ -125,30 +112,27 @@ async function apiFetch(path, options = {}) {
   try {
     data = await res.json();
   } catch {
-    // ignore
+    // Continue with a null response body when the server returns non-JSON data.
   }
 
   if (!res.ok) {
-    // Only treat 401 as "session expired" when hitting protected endpoints.
-    // For /auth/login, a 401 typically means "invalid credentials".
+
     if (res.status === 401 && !isAuthEndpoint) {
-      // Token expired/invalid: clear session and send user back to login.
+
       clearStoredUser();
       try {
         if (window.location) {
           window.location.href = "/login";
         }
       } catch {
-        // ignore
+        // Ignore navigation failures while reporting the expired session.
       }
       throw new Error("Your session has expired. Please log in again.");
     }
-    
-    // Extract error message from response
+
     const raw = data?.error ?? data?.detail ?? data?.message;
     const msg = normalizeApiErrorMessage(raw, res.status);
-    
-    // Create error object with additional context
+
     const error = new Error(msg);
     error.status = res.status;
     error.data = data;
@@ -158,18 +142,18 @@ async function apiFetch(path, options = {}) {
   return data;
 }
 
-/**
- * Authentication API calls.
- */
 export const authAPI = {
+
   // Checks whether the FastAPI backend is reachable.
   health: async () => apiFetch("/health", { timeoutMs: 10000 }),
+
   // Registers a recruiter or candidate account.
   signup: async ({ email, password, role, name }) =>
     apiFetch("/auth/signup", {
       method: "POST",
       body: JSON.stringify({ email, password, role, name })
     }),
+
   // Authenticates credentials for the selected account role.
   login: async ({ email, password, role }) =>
     apiFetch("/auth/login", {
@@ -178,10 +162,8 @@ export const authAPI = {
     })
 };
 
-/**
- * Job API calls (used by recruiter UI)
- */
 export const jobAPI = {
+
   // Creates a job from normalized recruiter form data.
   create: async (data) =>
     apiFetch("/jobs", {
@@ -240,7 +222,7 @@ export const jobAPI = {
   // Returns the latest state of an asynchronous resume-analysis task.
   applyStatus: async (taskId) => apiFetch(`/jobs/apply_status/${taskId}`, { timeoutMs: 20000 }),
 
-  // Candidate: scan resume (no application saved), returns task_id; poll with applyStatus
+  // Scans a candidate resume without saving an application.
   scanResumeAsync: async (jobId, file) => {
     const form = new FormData();
     form.append("file", file);
@@ -255,23 +237,23 @@ export const jobAPI = {
       timeoutMs: 60000
     }),
 
-  // Candidate: list applied jobs (applications)
+  // Lists applications owned by the current candidate.
   myApplications: async () => apiFetch("/jobs/applied"),
 
-  // Candidate: check whether current candidate already applied to one job
+  // Checks whether the current candidate applied to one job.
   myApplicationForJob: async (jobId) => apiFetch(`/jobs/${jobId}/my_application`),
 
-  // Candidate + recruiter: one shared application detail flow
+  // Returns shared application details for a candidate or recruiter.
   applicationDetails: async (applicationId) => apiFetch(`/jobs/applications/${applicationId}`),
 
-  // Recruiter: update candidate application status without recalculating scores
+  // Updates a candidate's application status without recalculating scores.
   updateApplicationStatus: async (applicationId, status) =>
     apiFetch(`/jobs/applications/${applicationId}/status`, {
       method: "PATCH",
       body: JSON.stringify({ status })
     }),
 
-  // Candidate + Recruiter: download resume for an application (JWT-auth via fetch -> blob)
+  // Downloads the authenticated candidate or recruiter resume as a blob.
   downloadApplicationResume: async (applicationId) => {
     const token = getAuthToken();
     if (!token) throw new Error("Session expired. Please log in again.");
@@ -284,7 +266,7 @@ export const jobAPI = {
       try {
         data = await res.json();
       } catch {
-        // ignore
+        // Continue with the fallback download error when the body is not JSON.
       }
       const raw = data?.detail ?? data?.message ?? `Download failed (${res.status})`;
       const msg = normalizeApiErrorMessage(raw, res.status);
@@ -294,7 +276,7 @@ export const jobAPI = {
     return blob;
   },
 
-  // Candidate: delete application
+  // Deletes an application owned by the current user.
   deleteApplication: async (applicationId) =>
     apiFetch(`/jobs/applications/${applicationId}`, { method: "DELETE" })
 };

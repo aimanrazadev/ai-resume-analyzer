@@ -21,7 +21,6 @@ from sqlalchemy.orm import Session
 from ..config import EMBEDDINGS_ENABLED, EMBEDDINGS_MODEL, EMBEDDINGS_PROVIDER
 from ..models.embedding import Embedding
 
-
 logger = logging.getLogger(__name__)
 
 _WS_RE = re.compile(r"\s+")
@@ -29,45 +28,30 @@ _EMBEDDER = None
 _EMBEDDER_FAILED = False
 _MAX_EMBED_TEXT_CHARS = 12000
 
-
 # Normalize free-form text before hashing or embedding.
 def normalize_text(text: str) -> str:
-    """
-    Normalize free-form text before hashing or embedding.
-    """
+
     t = (text or "").strip()
     t = _WS_RE.sub(" ", t)
     return t
 
-
 # Limit input text length before embedding to keep local inference practical.
 def truncate_for_embedding(*, text: str, max_chars: int = _MAX_EMBED_TEXT_CHARS) -> str:
-    """
-    Limit input text length before embedding to keep local inference practical.
-    """
+
     t = normalize_text(text)
     if len(t) <= max_chars:
         return t
     return t[:max_chars].strip()
 
-
 # Compute a stable content hash for an embedding input.
 def text_hash(*, text: str, model: str) -> str:
-    """
-    Compute a stable content hash for an embedding input.
-    """
+
     blob = f"{model}\n{text}".encode("utf-8", errors="ignore")
     return hashlib.sha256(blob).hexdigest()
 
-
 # Lazily initialize the local embedding model instance.
 def _get_embedder():
-    """
-    Lazily initialize the local embedding model instance.
 
-    Uses `sentence-transformers` as the primary local transformer embedding
-    stack and keeps the same external interface for the rest of the backend.
-    """
     global _EMBEDDER, _EMBEDDER_FAILED
     if _EMBEDDER is not None:
         return _EMBEDDER
@@ -91,16 +75,12 @@ def _get_embedder():
     except Exception as e:
         _EMBEDDER_FAILED = True
         raise RuntimeError("Local embedding model is unavailable. Semantic score will fall back to 0.") from e
+
     return _EMBEDDER
 
-
-# Generate a local transformer embedding vector for the given text.
+# Generates a normalized transformer embedding for resume or job text.
 def embed_text(text: str) -> list[float]:
-    """
-    Generate a local transformer embedding vector for the given text.
 
-    Uses the Sentence Transformers stack with the configured embedding model.
-    """
     if not EMBEDDINGS_ENABLED:
         return []
     t = truncate_for_embedding(text=text)
@@ -110,12 +90,11 @@ def embed_text(text: str) -> list[float]:
     try:
         vec = embedder.encode(t, convert_to_numpy=True, normalize_embeddings=True)
     except TypeError:
-        # Some versions may not support all kwargs in the exact same way.
+
         vec = embedder.encode(t)
     return [float(x) for x in vec.tolist()]
 
-
-# Fetch or create an embedding row with lightweight diagnostics.
+# Reuses or stores a database embedding and reports cache diagnostics.
 def get_or_create_embedding_details(
     db: Session,
     *,
@@ -124,9 +103,7 @@ def get_or_create_embedding_details(
     text: str,
     model: str | None = None,
 ) -> tuple[Embedding | None, dict[str, Any]]:
-    """
-    Fetch or create an embedding row with lightweight diagnostics.
-    """
+
     meta: dict[str, Any] = {
         "enabled": bool(EMBEDDINGS_ENABLED),
         "provider": EMBEDDINGS_PROVIDER,
@@ -207,12 +184,12 @@ def get_or_create_embedding_details(
     )
     db.add(row)
     db.commit()
+
     db.refresh(row)
     meta["created_new"] = True
     return row, meta
 
-
-# Fetch or create an embedding row while preserving the legacy return shape.
+# Reuses or stores an embedding while preserving the legacy return shape.
 def get_or_create_embedding(
     db: Session,
     *,
@@ -221,9 +198,7 @@ def get_or_create_embedding(
     text: str,
     model: str | None = None,
 ) -> Embedding | None:
-    """
-    Fetch or create an embedding row while preserving the legacy return shape.
-    """
+
     row, _meta = get_or_create_embedding_details(
         db,
         entity_type=entity_type,

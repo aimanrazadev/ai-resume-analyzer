@@ -4,10 +4,8 @@ from jose import jwt
 from ..config import SECRET_KEY
 
 ALGORITHM = "HS256"
-# Dev-friendly default (prevents users getting randomly logged out during testing).
-# If you want shorter sessions later, reduce this and add refresh tokens.
-ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
 
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7
 
 # Creates access token.
 def create_access_token(data: dict) -> str:

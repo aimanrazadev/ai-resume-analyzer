@@ -7,26 +7,9 @@ This module is responsible for:
 
 import math
 
-
 # Compute cosine similarity between two vectors.
 def cosine_similarity(a: list[float], b: list[float]) -> float:
-    """
-    Compute cosine similarity between two vectors.
 
-    Args:
-        a: First embedding vector.
-        b: Second embedding vector.
-
-    Returns:
-        A float similarity score in the range [0, 1] when vectors are valid,
-        otherwise 0.0.
-
-    Side Effects:
-        None.
-
-    Error Handling:
-        Returns 0.0 when vectors are empty, misaligned, or degenerate.
-    """
     if not a or not b:
         return 0.0
     if len(a) != len(b):

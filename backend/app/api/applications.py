@@ -2,7 +2,6 @@ from fastapi import APIRouter
 
 from . import job_handlers
 
-
 router = APIRouter(prefix="/jobs", tags=["Jobs"])
 
 router.add_api_route("/{job_id:int}/apply_from_scan", job_handlers.apply_from_scan, methods=["POST"])

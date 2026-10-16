@@ -11,7 +11,6 @@ from ..nlp.skills import (
 )
 from ..models.ai_resume_analysis import AIResumeAnalysis
 
-
 _EVALUATIVE_SUMMARY_PATTERNS = (
     "demonstrates",
     "strong proficiency",
@@ -29,12 +28,10 @@ _EVALUATIVE_SUMMARY_PATTERNS = (
     "but lacks",
 )
 
-
 # Detects summaries that contain evaluation language instead of factual background.
 def is_evaluative_candidate_summary(text: str | None) -> bool:
     summary = str(text or "").strip().lower()
     return any(pattern in summary for pattern in _EVALUATIVE_SUMMARY_PATTERNS)
-
 
 # Safely decodes a stored JSON object.
 def _load_json(raw: str | None) -> dict[str, Any]:
@@ -43,7 +40,6 @@ def _load_json(raw: str | None) -> dict[str, Any]:
         return value if isinstance(value, dict) else {}
     except (TypeError, ValueError, json.JSONDecodeError):
         return {}
-
 
 # Returns a compact list of non-empty values from structured data.
 def _first_items(value: Any, limit: int = 3) -> list[str]:
@@ -58,11 +54,9 @@ def _first_items(value: Any, limit: int = 3) -> list[str]:
             break
     return result
 
-
 # Normalizes arbitrary structured values into clean display text.
 def _clean_text(value: Any) -> str:
     return re.sub(r"\s+", " ", str(value or "")).strip()
-
 
 # Combines stored resume text fields for deterministic analysis.
 def _resume_text_blob(resume: Any | None) -> str:
@@ -76,13 +70,11 @@ def _resume_text_blob(resume: Any | None) -> str:
     ]
     return "\n".join(str(piece or "") for piece in pieces if piece)
 
-
 # Extracts a named resume section between recognized headings.
 def _section_between(text: str, start: str, stops: tuple[str, ...]) -> str:
     pattern = re.compile(rf"{re.escape(start)}\s*(.*?)(?:{'|'.join(re.escape(stop) for stop in stops)}|$)", re.IGNORECASE | re.DOTALL)
     match = pattern.search(text or "")
     return match.group(1).strip() if match else ""
-
 
 # Extracts a compact set of project names from raw resume text.
 def _raw_project_names(text: str, limit: int = 2) -> list[str]:
@@ -98,13 +90,11 @@ def _raw_project_names(text: str, limit: int = 2) -> list[str]:
             break
     return names
 
-
 # Extracts a concise education statement from raw resume text.
 def _raw_education(text: str) -> str:
     block = _section_between(text, "Education", ("Projects", "Experience", "Technical Skills", "Skills"))
     lines = [_clean_text(line) for line in block.splitlines() if _clean_text(line)]
     return " ".join(lines[:4])
-
 
 # Builds a concise project statement from raw resume text.
 def _raw_projects_sentence(text: str) -> str:
@@ -112,7 +102,6 @@ def _raw_projects_sentence(text: str) -> str:
     if names:
         return f"Major projects include {', '.join(names)}."
     return ""
-
 
 # Extracts evidence of soft skills from raw resume text.
 def _raw_soft_skill_note(text: str) -> str:
@@ -128,17 +117,14 @@ def _raw_soft_skill_note(text: str) -> str:
         return f"Soft-skill signals visible in the resume include {', '.join(dict.fromkeys(signals))}."
     return "Soft skills should be verified through the non-negotiables and interview process."
 
-
 # Classifies required skills from resume.
 def classify_required_skills_from_resume(resume: Any | None, required_skills: list[str] | None) -> dict[str, list[str]]:
     text = _resume_text_blob(resume)
     return classify_required_skills_from_text(text=text, required_skills=required_skills)
 
-
 # Classifies required skills from text.
 def classify_required_skills_from_text(*, text: str, required_skills: list[str] | None) -> dict[str, list[str]]:
     return classify_required_skills(text=text, required_skills=required_skills)
-
 
 # Detects AI weaknesses that contradict deterministically matched skills.
 def analysis_conflicts_with_skill_snapshot(analysis: dict[str, Any], matched_skills: list[str]) -> bool:
@@ -151,7 +137,6 @@ def analysis_conflicts_with_skill_snapshot(analysis: dict[str, Any], matched_ski
             text_parts.append(str(value or ""))
     text = " ".join(text_parts)
     return any(contains_skill(text, skill) for skill in matched_skills or [])
-
 
 # Builds a concise factual summary from stored resume evidence.
 def factual_candidate_summary_from_resume(resume: Any | None) -> str:
@@ -195,7 +180,6 @@ def factual_candidate_summary_from_resume(resume: Any | None) -> str:
     if extracted:
         return re.sub(r"\s+", " ", extracted).split("\n")[0][:350]
     return ""
-
 
 # Builds fallback strengths and weaknesses from resume and job evidence.
 def deterministic_insights_from_resume(
@@ -244,7 +228,6 @@ def deterministic_insights_from_resume(
         "reasoning": " ".join(reasoning_parts) or "Deterministic resume evidence was used because AI insight text was unavailable or incomplete.",
     }
 
-
 # Persist the single canonical AI explanation for an application.
 def upsert_ai_resume_analysis(
     db: Session,
@@ -253,7 +236,7 @@ def upsert_ai_resume_analysis(
     analysis: dict[str, Any],
     metadata: dict[str, Any],
 ) -> AIResumeAnalysis:
-    """Persist the single canonical AI explanation for an application."""
+
     row = db.query(AIResumeAnalysis).filter(AIResumeAnalysis.application_id == application_id).first()
     if row is None:
         row = AIResumeAnalysis(application_id=application_id)
@@ -273,7 +256,6 @@ def upsert_ai_resume_analysis(
     db.add(row)
     db.flush()
     return row
-
 
 # Deserializes one stored AI analysis into its API payload.
 def ai_analysis_payload(db: Session, *, application_id: int) -> dict[str, Any] | None:
@@ -302,15 +284,13 @@ def ai_analysis_payload(db: Session, *, application_id: int) -> dict[str, Any] |
         "status": row.status,
     }
 
-
 # Deletes ai resume analysis.
 def delete_ai_resume_analysis(db: Session, *, application_id: int) -> None:
     db.query(AIResumeAnalysis).filter(AIResumeAnalysis.application_id == application_id).delete(synchronize_session=False)
 
-
 # Upgrade legacy applications once to the canonical stored scoring formula.
 def backfill_missing_application_scores(db: Session) -> int:
-    """Upgrade legacy applications once to the canonical stored scoring formula."""
+
     from datetime import datetime, timezone
 
     from ..models.application import Application
@@ -377,7 +357,6 @@ def backfill_missing_application_scores(db: Session) -> int:
         db.commit()
     return updated
 
-
 # Finds or create candidate.
 def find_or_create_candidate(db: Session, *, user_id: int):
     from fastapi import HTTPException
@@ -407,7 +386,6 @@ def find_or_create_candidate(db: Session, *, user_id: int):
     db.refresh(candidate)
     return candidate
 
-
 # Finds candidate job application.
 def find_candidate_job_application(db: Session, *, candidate_id: int, job_id: int):
     from ..models.application import Application
@@ -419,7 +397,6 @@ def find_candidate_job_application(db: Session, *, candidate_id: int, job_id: in
         .first()
     )
 
-
 # Returns candidate applications.
 def list_candidate_applications(db: Session, *, candidate_id: int):
     from ..models.application import Application
@@ -430,7 +407,6 @@ def list_candidate_applications(db: Session, *, candidate_id: int):
         .order_by(Application.created_at.desc())
         .all()
     )
-
 
 # Creates application from completed scan.
 def create_application_from_completed_scan(
@@ -450,8 +426,8 @@ def create_application_from_completed_scan(
     from ..models.application import Application
     from ..models.job import Job
     from ..models.resume import Resume
-    from ..modules.applications.status import normalize_application_status
-    from ..modules.resumes.storage import copy_scan_to_application_storage, safe_unlink
+    from ..modules.applicationstatus import normalize_application_status
+    from ..modules.resumestorage import copy_scan_to_application_storage, safe_unlink
     from ..services.progress_tracker import get_task
     from ..services.resume_scan_service import extraction_metadata
 
@@ -570,14 +546,13 @@ def create_application_from_completed_scan(
         "breakdown": breakdown,
     }
 
-
 # Updates application status for recruiter.
 def update_application_status_for_recruiter(db: Session, *, application_id: int, status: str, recruiter_id: int):
     from fastapi import HTTPException
 
     from ..models.application import Application
     from ..models.job import Job
-    from ..modules.applications.status import validate_application_status
+    from ..modules.applicationstatus import validate_application_status
 
     try:
         normalized = validate_application_status(status)
@@ -602,7 +577,6 @@ def update_application_status_for_recruiter(db: Session, *, application_id: int,
     db.commit()
     db.refresh(application)
     return application
-
 
 # Deletes application for user.
 def delete_application_for_user(db: Session, *, application_id: int, user: dict, upload_dir: str) -> int:

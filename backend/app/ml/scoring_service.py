@@ -15,7 +15,6 @@ from typing import Any
 from ..nlp.skills import canonical_skill as _canonical_skill
 from ..nlp.skills import normalize_skill as _normalize_skill
 
-
 _WORD_RE = re.compile(r"[A-Za-z0-9+#.]{2,}")
 _STOP = {
     "a",
@@ -50,10 +49,9 @@ SCORING_WEIGHTS = {
     "ai": 0.10,
 }
 
-
 # Extract non-skill context terms for experience and project relevance.
 def _context_tokens(text: str | None) -> list[str]:
-    """Extract non-skill context terms for experience and project relevance."""
+
     seen: set[str] = set()
     result: list[str] = []
     for match in _WORD_RE.finditer((text or "").lower()):
@@ -64,26 +62,9 @@ def _context_tokens(text: str | None) -> list[str]:
         result.append(token)
     return result
 
-
 # Extract normalized skills from deterministic or AI-structured resume payloads.
 def extract_resume_skills(*, structured_json: str | None, ai_structured_json: str | None = None) -> list[str]:
-    """
-    Extract normalized skills from deterministic or AI-structured resume payloads.
 
-    Args:
-        structured_json: Deterministic structured resume JSON.
-        ai_structured_json: AI-structured resume JSON fallback.
-
-    Returns:
-        A deduplicated list of canonical skill tokens and phrases.
-
-    Side Effects:
-        None.
-
-    Error Handling:
-        Returns an empty list when the payload is missing, malformed, or does
-        not contain a skills item list.
-    """
     raw = structured_json or ai_structured_json or ""
     if not raw:
         return []
@@ -111,7 +92,6 @@ def extract_resume_skills(*, structured_json: str | None, ai_structured_json: st
             out.append(c)
     return out
 
-
 # Normalize the recruiter's explicit required-skills list.
 def extract_job_skill_tokens(
     *,
@@ -119,23 +99,7 @@ def extract_job_skill_tokens(
     job_description: str | None,
     required_skills: list[str] | None = None,
 ) -> list[str]:
-    """
-    Normalize the recruiter's explicit required-skills list.
 
-    Args:
-        job_title: Retained for call compatibility; not used for skill inference.
-        job_description: Retained for call compatibility; not used for skill inference.
-        required_skills: Optional explicit required skills list.
-
-    Returns:
-        A capped list of canonical job skill tokens.
-
-    Side Effects:
-        None.
-
-    Error Handling:
-        Returns an empty list when no usable job skill signal exists.
-    """
     del job_title, job_description
     seen: set[str] = set()
     result: list[str] = []
@@ -147,28 +111,9 @@ def extract_job_skill_tokens(
         result.append(skill)
     return result[:60]
 
-
 # Compute a balanced skill-overlap score between resume and job skill tokens.
 def skills_overlap_score(*, resume_skills: list[str], job_skills: list[str]) -> tuple[float, list[str], list[str]]:
-    """
-    Compute a balanced skill-overlap score between resume and job skill tokens.
 
-    Args:
-        resume_skills: Canonical resume skills.
-        job_skills: Canonical job skill tokens.
-
-    Returns:
-        A tuple of:
-        - score in [0, 1]
-        - matched skills
-        - missing skills
-
-    Side Effects:
-        None.
-
-    Error Handling:
-        Returns a zero score when no job skill tokens are available.
-    """
     rs = set(resume_skills or [])
     js = list(job_skills or [])
     if not js:
@@ -178,7 +123,6 @@ def skills_overlap_score(*, resume_skills: list[str], job_skills: list[str]) -> 
     score = len(matched) / max(1, len(js))
     return float(max(0.0, min(1.0, score))), matched[:12], missing[:8]
 
-
 # Extract a best-effort section text blob from resume payloads.
 def extract_resume_section_text(
     *,
@@ -186,23 +130,7 @@ def extract_resume_section_text(
     structured_json: str | None,
     ai_structured_json: str | None = None,
 ) -> str:
-    """
-    Extract a best-effort section text blob from resume payloads.
 
-    Args:
-        section_name: Resume section key to extract.
-        structured_json: Deterministic structured resume JSON.
-        ai_structured_json: AI-structured resume JSON fallback.
-
-    Returns:
-        A single combined experience text string.
-
-    Side Effects:
-        None.
-
-    Error Handling:
-        Returns an empty string when parsing fails or the section is missing.
-    """
     raw = structured_json or ai_structured_json or ""
     if not raw:
         return ""
@@ -217,102 +145,42 @@ def extract_resume_section_text(
     if isinstance(items, list) and items:
         rendered = [str(x.get("summary") if isinstance(x, dict) else x) for x in items if x is not None]
         txt = (txt + "\n" + "\n".join(rendered)).strip()
+
     return txt.strip()
 
-
-# Extract a best-effort experience text blob from resume payloads.
+# Extracts the experience section used by deterministic relevance scoring.
 def extract_resume_experience_text(*, structured_json: str | None, ai_structured_json: str | None = None) -> str:
-    """
-    Extract a best-effort experience text blob from resume payloads.
 
-    Args:
-        structured_json: Deterministic structured resume JSON.
-        ai_structured_json: AI-structured resume JSON fallback.
-
-    Returns:
-        A single combined experience text string.
-
-    Side Effects:
-        None.
-
-    Error Handling:
-        Returns an empty string when parsing fails or experience is missing.
-    """
     return extract_resume_section_text(
         section_name="experience",
         structured_json=structured_json,
+
         ai_structured_json=ai_structured_json,
     )
 
-
-# Extract a best-effort projects text blob from resume payloads.
+# Extracts the projects section used by deterministic relevance scoring.
 def extract_resume_projects_text(*, structured_json: str | None, ai_structured_json: str | None = None) -> str:
-    """
-    Extract a best-effort projects text blob from resume payloads.
 
-    Args:
-        structured_json: Deterministic structured resume JSON.
-        ai_structured_json: AI-structured resume JSON fallback.
-
-    Returns:
-        A single combined projects text string.
-
-    Side Effects:
-        None.
-
-    Error Handling:
-        Returns an empty string when parsing fails or projects are missing.
-    """
     return extract_resume_section_text(
         section_name="projects",
+
         structured_json=structured_json,
         ai_structured_json=ai_structured_json,
     )
 
-
-# Extract a best-effort education text blob from resume payloads.
+# Extracts the education section used by deterministic relevance scoring.
 def extract_resume_education_text(*, structured_json: str | None, ai_structured_json: str | None = None) -> str:
-    """
-    Extract a best-effort education text blob from resume payloads.
 
-    Args:
-        structured_json: Deterministic structured resume JSON.
-        ai_structured_json: AI-structured resume JSON fallback.
-
-    Returns:
-        A single combined education text string.
-
-    Side Effects:
-        None.
-
-    Error Handling:
-        Returns an empty string when parsing fails or education is missing.
-    """
     return extract_resume_section_text(
+
         section_name="education",
         structured_json=structured_json,
         ai_structured_json=ai_structured_json,
     )
 
-
-# Score how relevant the experience section is to the job skill tokens.
+# Scores how strongly resume experience overlaps with job context tokens.
 def experience_relevance_score(*, job_tokens: list[str], experience_text: str) -> float:
-    """
-    Score how relevant the experience section is to the job skill tokens.
 
-    Args:
-        job_tokens: Canonical job tokens.
-        experience_text: Combined experience text from the resume.
-
-    Returns:
-        A score in the range [0, 1].
-
-    Side Effects:
-        None.
-
-    Error Handling:
-        Returns 0.0 when either input is too weak to score.
-    """
     et = (experience_text or "").lower().strip()
     if not et or not job_tokens:
         return 0.0
@@ -335,25 +203,9 @@ def experience_relevance_score(*, job_tokens: list[str], experience_text: str) -
     score = 0.7 * overlap_ratio + 0.3 * length_factor
     return float(max(0.0, min(1.0, score)))
 
-
-# Score how relevant the projects section is to the job skill tokens.
+# Scores how strongly resume projects overlap with job context tokens.
 def projects_relevance_score(*, job_tokens: list[str], projects_text: str) -> float:
-    """
-    Score how relevant the projects section is to the job skill tokens.
 
-    Args:
-        job_tokens: Canonical job tokens.
-        projects_text: Combined projects text from the resume.
-
-    Returns:
-        A score in the range [0, 1].
-
-    Side Effects:
-        None.
-
-    Error Handling:
-        Returns 0.0 when either input is too weak to score.
-    """
     pt = (projects_text or "").lower().strip()
     if not pt or not job_tokens:
         return 0.0
@@ -376,26 +228,9 @@ def projects_relevance_score(*, job_tokens: list[str], projects_text: str) -> fl
     score = 0.75 * overlap_ratio + 0.25 * length_factor
     return float(max(0.0, min(1.0, score)))
 
-
-# Score how relevant education signals are to the target job.
+# Scores how strongly education evidence relates to the target role.
 def education_relevance_score(*, job_title: str | None, job_description: str | None, education_text: str) -> float:
-    """
-    Score how relevant education signals are to the target job.
 
-    Args:
-        job_title: Job title text.
-        job_description: Job description text.
-        education_text: Combined education text from the resume.
-
-    Returns:
-        A score in the range [0, 1].
-
-    Side Effects:
-        None.
-
-    Error Handling:
-        Returns 0.0 when education text is empty.
-    """
     txt = (education_text or "").lower().strip()
     if not txt:
         return 0.0
@@ -411,6 +246,7 @@ def education_relevance_score(*, job_title: str | None, job_description: str | N
             cert_hits += 1
 
     job_text = f"{job_title or ''} {job_description or ''}".lower()
+
     stem_overlap = 0
     for stem in ("backend", "api", "cloud", "data", "python", "java", "javascript", "sql", "devops"):
         if stem in txt and stem in job_text:
@@ -419,8 +255,7 @@ def education_relevance_score(*, job_title: str | None, job_description: str | N
     score = 0.35 * min(1.0, degree_hits / 3.0) + 0.15 * min(1.0, cert_hits / 2.0) + 0.50 * min(1.0, stem_overlap / 4.0)
     return float(max(0.0, min(1.0, score)))
 
-
-# Combine normalized component scores into one final application score.
+# Combines skills, experience, semantic, and AI signals into one final score.
 def compute_final_score(
     *,
     semantic_score: float,
@@ -428,24 +263,7 @@ def compute_final_score(
     experience_score: float,
     ai_evaluation_score: float,
 ) -> int:
-    """
-    Combine normalized component scores into one final application score.
 
-    Args:
-        semantic_score: Embedding or fallback semantic score in [0, 1].
-        skills_score: Skill overlap score in [0, 1].
-        experience_score: Experience relevance score in [0, 1].
-        ai_evaluation_score: Deterministic recommendation mapping in [0, 1].
-
-    Returns:
-        A rounded integer final score in the range [0, 100].
-
-    Side Effects:
-        None.
-
-    Error Handling:
-        Clamps each incoming component into [0, 1] before aggregation.
-    """
     semantic_score = max(0.0, min(1.0, float(semantic_score or 0.0)))
     skills_score = max(0.0, min(1.0, float(skills_score or 0.0)))
     experience_score = max(0.0, min(1.0, float(experience_score or 0.0)))
@@ -460,8 +278,7 @@ def compute_final_score(
     out = int(round(val))
     return max(0, min(100, out))
 
-
-# Compute the final application score and a recruiter-friendly breakdown.
+# Scores an application and returns the transparent component breakdown.
 def score_application(
     *,
     job_title: str | None,
@@ -473,31 +290,7 @@ def score_application(
     ai_relevance_pct: int | None = None,
     ai_recommendation: str | None = None,
 ) -> tuple[float, int, dict[str, Any]]:
-    """
-    Compute the final application score and a recruiter-friendly breakdown.
 
-    Args:
-        job_title: Job title text.
-        job_description: Job description text.
-        job_required_skills: Optional explicit required skills list.
-        resume_structured_json: Deterministic structured resume JSON.
-        resume_ai_structured_json: AI-structured resume JSON fallback.
-        semantic_score: Semantic similarity score in [0, 1].
-        ai_relevance_pct: Deprecated compatibility input; not used for scoring.
-
-    Returns:
-        A tuple of:
-        - skills score in [0, 1]
-        - final score in [0, 100]
-        - detailed breakdown dictionary
-
-    Side Effects:
-        None.
-
-    Error Handling:
-        Produces a valid breakdown even when some resume or AI signals are
-        missing.
-    """
     resume_skills = extract_resume_skills(
         structured_json=resume_structured_json,
         ai_structured_json=resume_ai_structured_json,

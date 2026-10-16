@@ -37,7 +37,7 @@ export default function CandidateApp({ onLogout }) {
   return (
     <div className="candidate-viewport">
       <div className="candidate-app-shell">
-        {/* Left Sidebar */}
+
         <div className="candidate-sidebar">
           <div className="candidate-logo-container">
             <div className="candidate-logo-icon">
@@ -45,7 +45,7 @@ export default function CandidateApp({ onLogout }) {
             </div>
             <div className="candidate-logo-text">hireEZ</div>
           </div>
-          
+
           <nav className="candidate-nav-menu">
             <div
               className={`candidate-nav-item ${activeKey === "job-search" ? "active" : ""}`}
@@ -83,15 +83,14 @@ export default function CandidateApp({ onLogout }) {
           </div>
         </div>
 
-        {/* Main Content Area */}
         <div className="candidate-main">
-          {/* Top Header */}
+
           <div className="candidate-topbar">
             <h1 className="candidate-page-title">
               {activeKey === "job-search" && "Find Your Dream Job"}
               {activeKey === "applied-jobs" && `Applied Jobs (${appliedCount})`}
             </h1>
-            
+
             <div className="candidate-topbar-right">
               <div className="candidate-search-container">
                 <Search className="candidate-search-icon" aria-hidden="true" />
@@ -104,7 +103,6 @@ export default function CandidateApp({ onLogout }) {
             </div>
           </div>
 
-          {/* Content Grid */}
           <div className="candidate-content-grid">
             <Routes>
               <Route path="/" element={<Navigate to="jobs" replace />} />

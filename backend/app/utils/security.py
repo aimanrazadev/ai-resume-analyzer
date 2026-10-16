@@ -1,14 +1,8 @@
 import bcrypt
 
-
 # Hash password using bcrypt directly (bypasses passlib+version issues).
 def hash_password(password: str) -> str:
-    """
-    Hash password using bcrypt directly (bypasses passlib+version issues).
 
-    bcrypt truncates at 72 *bytes* and this build raises if you exceed it,
-    so enforce the limit explicitly.
-    """
     if not password:
         raise ValueError("Password is required")
 
@@ -18,7 +12,6 @@ def hash_password(password: str) -> str:
 
     hashed = bcrypt.hashpw(pw_bytes, bcrypt.gensalt())
     return hashed.decode("utf-8")
-
 
 # Verifies a plaintext password against its stored bcrypt hash.
 def verify_password(password: str, hashed: str) -> bool:

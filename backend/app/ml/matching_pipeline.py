@@ -3,13 +3,11 @@ from typing import Any
 
 from .scoring_service import score_application
 
-
 @dataclass(frozen=True)
 class MatchResult:
     skills_score: float
     final_score: int
     breakdown: dict[str, Any]
-
 
 # Canonical scoring entry point for application matching.
 def evaluate_candidate_for_job(
@@ -22,7 +20,7 @@ def evaluate_candidate_for_job(
     semantic_score: float = 0.0,
     ai_recommendation: str | None = None,
 ) -> MatchResult:
-    """Canonical scoring entry point for application matching."""
+
     skills_score, final_score, breakdown = score_application(
         job_title=job_title,
         job_description=job_description,

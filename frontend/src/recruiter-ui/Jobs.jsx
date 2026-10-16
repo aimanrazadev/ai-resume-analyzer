@@ -10,8 +10,8 @@ export default function Jobs({ onViewJob, initialFilter = "all", onAllJobCountCh
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  // Initialize from initialFilter to avoid fetching "all" first (causes Draft tab to show active jobs).
-  const [filter, setFilter] = useState(initialFilter); // all, active, closed, draft
+
+  const [filter, setFilter] = useState(initialFilter);
   const [counts, setCounts] = useState({
     all: null,
     active: null,
@@ -70,7 +70,7 @@ export default function Jobs({ onViewJob, initialFilter = "all", onAllJobCountCh
 
     try {
       await jobAPI.delete(jobId);
-      loadJobsAndCounts(); // Reload jobs + counts
+      loadJobsAndCounts();
     } catch (err) {
       alert(err.message || "Failed to delete job");
     }
@@ -98,13 +98,14 @@ export default function Jobs({ onViewJob, initialFilter = "all", onAllJobCountCh
       draft: { label: "Draft", className: "status-draft" },
       deleted: { label: "Deleted", className: "status-closed" }
     };
-    
+
     const config = statusConfig[status] || statusConfig.active;
     return <span className={`status-badge ${config.className}`}>{config.label}</span>;
   };
 
   // Formats a job count while its value is loading.
   const fmtCount = (n) => (typeof n === "number" ? n : "…");
+
   // Formats an optional job statistic for compact display.
   const fmtStat = (n) => (typeof n === "number" ? n : "—");
   const topbarTitle = useMemo(() => {
@@ -123,7 +124,7 @@ export default function Jobs({ onViewJob, initialFilter = "all", onAllJobCountCh
 
   return (
     <PageTransition className="jobs-page">
-      {/* Filter Tabs */}
+
       <div className="jobs-filters">
         <button
           className={`filter-tab ${filter === "all" ? "active" : ""}`}
@@ -151,12 +152,10 @@ export default function Jobs({ onViewJob, initialFilter = "all", onAllJobCountCh
         </button>
       </div>
 
-      {/* Error Message */}
       {error && (
         <div className="error-message">{error}</div>
       )}
 
-      {/* Loading State */}
       {loading ? (
         <div className="jobs-list" aria-label="Loading jobs">
           {Array.from({ length: 3 }).map((_, index) => (
@@ -176,7 +175,7 @@ export default function Jobs({ onViewJob, initialFilter = "all", onAllJobCountCh
           ))}
         </div>
       ) : (
-        /* Jobs List */
+
         <div className="jobs-list">
           {jobs.length === 0 ? (
             <div className="empty-state">

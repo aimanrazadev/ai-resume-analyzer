@@ -10,7 +10,6 @@ This module is responsible for:
 
 import re
 
-
 _WORD_RE = re.compile(r"[a-zA-Z0-9+#.]{2,}")
 
 _CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
@@ -42,17 +41,9 @@ _ARTIFACT_REPLACEMENTS = {
     "\u00e2\u20ac\u00a2": "-",
 }
 
-
 # Extract text from a supported resume format.
 def extract_text_from_file(*, file_path: str, ext: str | None) -> str:
-    """
-    Extract text from a supported resume format.
 
-    Extraction order:
-    - PDF: use `PyMuPDF`
-    - DOCX: use `python-docx`
-    Unsupported or corrupt files return an empty string.
-    """
     ext_norm = (ext or "").lower()
 
     if ext_norm == ".pdf":
@@ -69,25 +60,9 @@ def extract_text_from_file(*, file_path: str, ext: str | None) -> str:
 
     return ""
 
-
 # Extract per-page text from a PDF using `PyMuPDF`.
 def extract_text_from_pdf_pages(*, file_path: str) -> list[str]:
-    """
-    Extract per-page text from a PDF using `PyMuPDF`.
 
-    Args:
-        file_path: Path to the uploaded PDF file.
-
-    Returns:
-        A list containing one extracted text string per page.
-
-    Side Effects:
-        Reads the PDF from disk.
-
-    Error Handling:
-        Raises import or file parsing errors to the caller, but converts
-        per-page extraction failures into empty strings.
-    """
     import fitz  # type: ignore
 
     out: list[str] = []
@@ -99,12 +74,9 @@ def extract_text_from_pdf_pages(*, file_path: str) -> list[str]:
                 out.append("")
     return out
 
-
 # Extract visible paragraph text from a DOCX file.
 def extract_text_from_docx(*, file_path: str) -> str:
-    """
-    Extract visible paragraph text from a DOCX file.
-    """
+
     import docx  # type: ignore
 
     d = docx.Document(file_path)
@@ -116,65 +88,55 @@ def extract_text_from_docx(*, file_path: str) -> str:
                 parts.append(line)
     return "\n".join(parts).strip()
 
-
 # Normalize newline sequences to `\n`.
 def _normalize_newlines(text: str) -> str:
-    """Normalize newline sequences to `\\n`."""
-    return text.replace("\r\n", "\n").replace("\r", "\n")
 
+    return text.replace("\r\n", "\n").replace("\r", "\n")
 
 # Remove low-level control characters.
 def _strip_control_chars(text: str) -> str:
-    """Remove low-level control characters."""
-    return _CONTROL_CHARS_RE.sub("", text)
 
+    return _CONTROL_CHARS_RE.sub("", text)
 
 # Normalize common punctuation, symbol, and mojibake artifacts.
 def _normalize_punctuation_and_symbols(text: str) -> str:
-    """
-    Normalize common punctuation, symbol, and mojibake artifacts.
-    """
+
     out = text
     for bad, good in _ARTIFACT_REPLACEMENTS.items():
         out = out.replace(bad, good)
+
     return out
 
-
-# Collapse redundant spaces and excessive blank lines.
+# Collapses repeated spaces and blank lines without losing resume structure.
 def _normalize_whitespace(text: str) -> str:
-    """Collapse redundant spaces and excessive blank lines."""
+
     text = _MULTISPACE_RE.sub(" ", text)
     text = _MULTINEWLINE_RE.sub("\n\n", text)
+
     return text.strip()
 
-
-# Join words split across line breaks.
+# Joins words split by a line-break hyphen during extraction.
 def _fix_hyphenation(text: str) -> str:
-    """Join words split across line breaks."""
+
     return _HYPHEN_LINEBREAK_RE.sub(r"\1\2", text)
 
-
-# Normalize leading bullet glyphs into a plain dash.
+# Converts common bullet glyphs into one consistent text marker.
 def _normalize_bullets(text: str) -> str:
-    """Normalize leading bullet glyphs into a plain dash."""
+
     return _BULLET_RE.sub("- ", text)
 
-
-# Remove standalone page number markers from extracted text.
+# Removes standalone page-number markers from extracted resume text.
 def _remove_page_markers(text: str) -> str:
-    """Remove standalone page number markers from extracted text."""
+
     return _PAGE_MARKER_RE.sub("", text)
 
-
-# Identify repeated top/bottom page lines that likely represent headers or footers.
+# Detects repeated lines that are likely page headers or footers.
 def _repeated_header_footer_lines(page_texts: list[str]) -> set[str]:
-    """
-    Identify repeated top/bottom page lines that likely represent headers or footers.
-    """
+
     if len(page_texts) < 2:
         return set()
 
-    # Normalizes a page line for repeated header and footer detection.
+    # Normalizes one page line for repeated-header detection.
     def norm_line(line: str) -> str:
         line = _normalize_newlines(line)
         line = _strip_control_chars(line)
@@ -196,12 +158,9 @@ def _repeated_header_footer_lines(page_texts: list[str]) -> set[str]:
 
     return {l for (l, c) in counts.items() if c >= 2}
 
-
-# Clean extracted resume text while preserving recruiter-relevant structure.
+# Cleans extracted pages while preserving recruiter-relevant sections.
 def clean_extracted_text(*, raw_text: str, page_texts: list[str] | None = None) -> str:
-    """
-    Clean extracted resume text while preserving recruiter-relevant structure.
-    """
+
     text = raw_text or ""
     text = _normalize_newlines(text)
     text = _strip_control_chars(text)
@@ -220,16 +179,14 @@ def clean_extracted_text(*, raw_text: str, page_texts: list[str] | None = None) 
 
     text = _remove_page_markers(text)
     text = _fix_hyphenation(text)
+
     text = _normalize_bullets(text)
     text = _normalize_whitespace(text)
     return text
 
-
-# Extract, clean, and summarize resume text in a single service call.
+# Extracts, cleans, and summarizes a resume in one service call.
 def extract_and_clean_resume_text(*, file_path: str, ext: str | None) -> dict:
-    """
-    Extract, clean, and summarize resume text in a single service call.
-    """
+
     warnings: list[str] = []
     quality_flags: list[str] = []
     ext_norm = (ext or "").lower()

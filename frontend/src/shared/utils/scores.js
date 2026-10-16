@@ -1,3 +1,4 @@
+
 // Maps a numeric score to the shared visual tone.
 export function getScoreTone(score) {
   const value = Math.max(0, Math.min(100, Number(score) || 0));

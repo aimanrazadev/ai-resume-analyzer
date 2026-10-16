@@ -62,7 +62,6 @@ export default function App() {
         }
       />
 
-      {/* Shared application details page (candidate + recruiter) */}
       <Route
         path="/applications/:applicationId"
         element={

@@ -22,11 +22,10 @@ app.include_router(recruiter_api.router)
 
 logger = logging.getLogger(__name__)
 
-
 # Handle HTTPException with user-friendly messages.
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request: Request, exc: HTTPException):
-    """Handle HTTPException with user-friendly messages."""
+
     return JSONResponse(
         status_code=exc.status_code,
         content={
@@ -36,11 +35,10 @@ async def http_exception_handler(request: Request, exc: HTTPException):
         },
     )
 
-
 # Handle database operational errors.
 @app.exception_handler(OperationalError)
 async def sqlalchemy_operational_error_handler(request: Request, exc: OperationalError):
-    """Handle database operational errors."""
+
     logger.exception("Database OperationalError: %s", exc)
     root = getattr(exc, "orig", None)
     root_msg = str(root) if root else str(exc)
@@ -53,11 +51,10 @@ async def sqlalchemy_operational_error_handler(request: Request, exc: Operationa
         },
     )
 
-
 # Handle general database errors.
 @app.exception_handler(SQLAlchemyError)
 async def sqlalchemy_error_handler(request: Request, exc: SQLAlchemyError):
-    """Handle general database errors."""
+
     logger.exception("Database SQLAlchemyError: %s", exc)
     return JSONResponse(
         status_code=500,
@@ -67,11 +64,10 @@ async def sqlalchemy_error_handler(request: Request, exc: SQLAlchemyError):
         },
     )
 
-
 # Handle unexpected errors globally.
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
-    """Handle unexpected errors globally."""
+
     logger.exception("Unhandled exception: %s", exc)
     return JSONResponse(
         status_code=500,
@@ -81,11 +77,10 @@ async def global_exception_handler(request: Request, exc: Exception):
         },
     )
 
-
 # Handle ValueError with user-friendly message.
 @app.exception_handler(ValueError)
 async def value_error_handler(request: Request, exc: ValueError):
-    """Handle ValueError with user-friendly message."""
+
     logger.warning("ValueError: %s", exc)
     return JSONResponse(
         status_code=400,
@@ -95,16 +90,14 @@ async def value_error_handler(request: Request, exc: ValueError):
         },
     )
 
-
 # Health check endpoint.
 @app.get("/health")
 def health_check():
-    """Health check endpoint."""
+
     return {
         "status": "Backend running",
         "service": "AI Resume Skill Analyzer"
     }
-
 
 _default_origins = ["http://localhost:5173", "http://127.0.0.1:5173", "https://context-based-ai-resume-analyzer-hr.vercel.app"]
 _extra_origins = [
@@ -121,7 +114,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
 
 # Initializes the MySQL schema and backfills legacy application scores at startup.
 @app.on_event("startup")
@@ -144,7 +136,6 @@ def on_startup() -> None:
     except Exception as e:
         logger.exception("Database initialization failed")
         app.state.db_init_error = str(e)
-
 
 # Checks database initialization and verifies the active MySQL connection.
 @app.get("/db/health")

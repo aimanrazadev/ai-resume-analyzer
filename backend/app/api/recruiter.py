@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models.application import Application
 from ..models.job import Job
-from ..modules.applications.status import validate_application_status
+from ..modules.applicationstatus import validate_application_status
 from ..services.application_serializer import job_to_public
 from ..services.application_service import (
     ai_analysis_payload,
@@ -18,19 +18,15 @@ from ..services.application_service import (
 from ..utils.roles import recruiter_only
 from ..models.resume import Resume
 
-
 router = APIRouter(prefix="/recruiter", tags=["Recruiter"])
-
 
 # Converts an optional datetime to an ISO response value.
 def _iso(value):
     return value.isoformat() if isinstance(value, datetime) else value
 
-
 # Normalizes a stored score to an integer for recruiter responses.
 def _score(value) -> int:
     return int(value or 0)
-
 
 # Builds the base query for applications owned by a recruiter.
 def _owned_application_query(db: Session, recruiter_id: int):
@@ -43,7 +39,6 @@ def _owned_application_query(db: Session, recruiter_id: int):
         )
     )
 
-
 # Builds the database predicate for one canonical application status.
 def _status_filter(status: str):
     try:
@@ -54,11 +49,9 @@ def _status_filter(status: str):
         return or_(Application.status.is_(None), func.lower(Application.status).in_(["", "not-reviewed"]))
     return func.lower(Application.status) == normalized
 
-
 # Builds current, previous, and percentage-change metric values.
 def _metric(current: int, previous: int) -> dict:
     return {"current": int(current or 0), "previous": int(previous or 0)}
-
 
 # Counts query rows inside the requested time range.
 def _count_between(query, start: datetime, end: datetime | None = None) -> int:
@@ -66,7 +59,6 @@ def _count_between(query, start: datetime, end: datetime | None = None) -> int:
     if end is not None:
         q = q.filter(Application.created_at < end)
     return int(q.with_entities(func.count(Application.id)).scalar() or 0)
-
 
 # Serializes one application for recruiter candidate lists.
 def _application_row(db: Session, app: Application, *, job: Job | None = None, include_job: bool = False) -> dict:
@@ -122,7 +114,6 @@ def _application_row(db: Session, app: Application, *, job: Job | None = None, i
         row["job_title"] = job.job_title
     return row
 
-
 # Returns recruiter dashboard metrics and recent candidate summaries.
 @router.get("/dashboard")
 def recruiter_dashboard_aggregate(
@@ -176,7 +167,6 @@ def recruiter_dashboard_aggregate(
         "metrics": metrics,
         "recent_candidates": [_application_row(db, app) for app in recent_apps],
     }
-
 
 # Returns recruiter-owned jobs with optional application statistics.
 @router.get("/jobs")
@@ -236,7 +226,6 @@ def recruiter_jobs_aggregate(
             item["stats"] = stats.get(int(item["id"]), {"count": 0, "top": 0, "shortlisted": 0})
 
     return {"success": True, "jobs": items, "counts": counts}
-
 
 # Returns paginated recruiter candidates using database filters and sorting.
 @router.get("/candidates")
